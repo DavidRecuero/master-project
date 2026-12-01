@@ -26,6 +26,9 @@ public class BottomBand : MonoBehaviour, IScreenInset
     [Tooltip("Minimum space under the boosters (pt). Used when the device's bottom safe area is smaller "
            + "(Android usually reports 0). 34 = iPhone home indicator, as in the mockup")]
     public float minBottomInsetPt = 24f;
+    [Tooltip("Space between the top of the ad banner and the boosters (pt), so a tap on a booster never lands on " +
+             "the ad. Only used while the banner is on (gameplay with ads)")]
+    public float bannerGapPt = 8f;
 
     [Header("Colors")]
     public Color bandColor = new Color32(0x3B, 0x5A, 0x8C, 0xFF);
@@ -56,10 +59,27 @@ public class BottomBand : MonoBehaviour, IScreenInset
         return Mathf.Max(safeBottomPixels, minInsetPt * pixelsPerPoint);
     }
 
-    /// <summary>Space under the boosters in screen pixels for the current screen.</summary>
-    public float BottomInsetPixelsNow =>
-        BottomInsetPixels(Screen.safeArea.yMin, minBottomInsetPt,
-                          PixelsPerPoint(Screen.width, Screen.height, designWidthPt, designHeightPt));
+    /// <summary>
+    /// Space under the boosters with the ad banner on: the banner sits on the bottom of the safe area and the
+    /// boosters go above it, plus a gap. Without a banner (0) it is the usual BottomInsetPixels.
+    /// </summary>
+    public static float BottomInsetPixels(float safeBottomPixels, float minInsetPt, float pixelsPerPoint,
+                                          float bannerPixels, float bannerGapPixels)
+    {
+        if (bannerPixels <= 0f) return BottomInsetPixels(safeBottomPixels, minInsetPt, pixelsPerPoint);
+        return safeBottomPixels + bannerPixels + Mathf.Max(0f, bannerGapPixels);
+    }
+
+    /// <summary>Space under the boosters in screen pixels for the current screen (ad banner included when it is on).</summary>
+    public float BottomInsetPixelsNow
+    {
+        get
+        {
+            float ppp = PixelsPerPoint(Screen.width, Screen.height, designWidthPt, designHeightPt);
+            float banner = Application.isPlaying ? AdsServices.Current.BannerReservedPixels : 0f;
+            return BottomInsetPixels(Screen.safeArea.yMin, minBottomInsetPt, ppp, banner, bannerGapPt * ppp);
+        }
+    }
 
     /// <summary>Band height in screen pixels for the current screen.</summary>
     public float HeightPixelsNow =>

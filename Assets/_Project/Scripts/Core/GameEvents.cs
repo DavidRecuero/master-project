@@ -38,6 +38,10 @@ public static class GameEvents
     public static event Action<int, int> OnLivesBought;
     /// <summary>The player tried to play with no lives left (the "out of lives" popup opens).</summary>
     public static event Action OnOutOfLives;
+    /// <summary>The Google Play review card was asked for (Rate Us). The next interstitial is skipped.</summary>
+    public static event Action OnReviewRequested;
+    /// <summary>An interstitial was shown and closed. The string is its placement (AdPlacements).</summary>
+    public static event Action<string> OnInterstitialShown;
 
     public static void TriggerLevelCleared() => OnLevelCleared?.Invoke();
     public static void TriggerLevelFailed() => OnLevelFailed?.Invoke();
@@ -61,4 +65,6 @@ public static class GameEvents
     public static void TriggerBoosterPurchased(BoosterType type, int price) => OnBoosterPurchased?.Invoke(type, price);
     public static void TriggerLivesBought(int lives, int price) => OnLivesBought?.Invoke(lives, price);
     public static void TriggerOutOfLives() => OnOutOfLives?.Invoke();
+    public static void TriggerReviewRequested() => OnReviewRequested?.Invoke();
+    public static void TriggerInterstitialShown(string placement) => OnInterstitialShown?.Invoke(placement);
 }

@@ -46,6 +46,7 @@ public sealed class RateUsService
         if (!ShouldAsk(wonLevel)) return false;
 
         _requesting = true;
+        GameEvents.TriggerReviewRequested();
         Debug.Log($"[RateUs] Asking for the review card (level {wonLevel}, attempt {_store.Prompts + 1}/{_rules.MaxPrompts})");
 
         _prompter.RequestReview(result =>

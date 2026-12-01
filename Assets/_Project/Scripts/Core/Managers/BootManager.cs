@@ -38,6 +38,13 @@ public class BootManager : MonoBehaviour
     [Tooltip("Off: analytics never start, whatever the player answered. Kill switch for a broken analytics SDK.")]
     [SerializeField] private bool analyticsEnabled = true;
 
+    [Header("Ads (AppLovin MAX)")]
+    [Tooltip("Off: the ads SDK never starts, whatever Remote Config says. Kill switch for a broken ads SDK.")]
+    [SerializeField] private bool adsEnabled = true;
+    [Tooltip("Longest wait (seconds) for the ads SDK before loading the menu. The first time in the EEA/UK it shows " +
+             "the ads consent form; if the player is still on it, the menu loads underneath.")]
+    [SerializeField] private float adsTimeout = 8f;
+
     private ISceneLoader _sceneLoader;
     private IAuthProvider _authProvider;
     private ILocalizationService _localization;
@@ -55,6 +62,7 @@ public class BootManager : MonoBehaviour
     private IConsentService _consent;
     private IPopupService _popups;
     private IAnalyticsService _analytics;
+    private IAdsService _ads;
 
     public void Initialize(ISceneLoader sceneLoader, IAuthProvider authProvider, ILocalizationService localization = null)
     {
@@ -106,6 +114,14 @@ public class BootManager : MonoBehaviour
     {
         _analytics = analytics;
         analyticsEnabled = enabled;
+    }
+
+    /// <summary>Optional injection of the ads service (tests). Without it, AppLovin MAX with the rules of Remote Config.</summary>
+    public void InitializeAds(IAdsService ads, bool enabled = true, float? timeout = null)
+    {
+        _ads = ads;
+        adsEnabled = enabled;
+        if (timeout.HasValue) adsTimeout = timeout.Value;
     }
 
     private void Awake()
@@ -194,6 +210,11 @@ public class BootManager : MonoBehaviour
         // Right after the answer, so the session is counted from the start
         AnalyticsStep();
 
+        // After our own consent popup: the ads one (Google UMP) comes from the SDK, so they never overlap.
+        // Only yields when there is an SDK to wait for: with ads off the menu loads in this same frame
+        IEnumerator waitForAds = AdsStep();
+        if (waitForAds != null) yield return waitForAds;
+
         Debug.Log("[BOOT] Everything ready, loading main menu...");
 
         // Loads the Main Menu scene
@@ -255,6 +276,51 @@ public class BootManager : MonoBehaviour
 
         // Tells the analytics when the app goes to the background and comes back (sessions)
         if (Application.isPlaying) AnalyticsAppLifecycle.Ensure();
+    }
+
+    /// <summary>
+    /// Starts the ads SDK if Remote Config turned ads on (they are off by default, so with no remote values the SDK
+    /// is never created: no consent form, no data collected). Returns what to wait for, or null with ads off:
+    /// not a plain coroutine, because a nested coroutine costs a frame even when it has nothing to do.
+    /// </summary>
+    private IEnumerator AdsStep()
+    {
+        if (!adsEnabled)
+        {
+            Debug.Log("[BOOT] Ads off (kill switch).");
+            return null;
+        }
+
+        if (_ads == null)
+        {
+            AdsRules rules = GameTuning.Ads(RemoteConfigServices.Current.Values, AdsRules.Default);
+            if (!rules.Enabled)
+            {
+                Debug.Log("[BOOT] Ads off (Remote Config).");
+                return null;
+            }
+
+            _ads = AdsServices.CreateDefault(rules);
+        }
+
+        AdsServices.Set(_ads);
+        return WaitForAds(_ads);
+    }
+
+    /// <summary>
+    /// Waits for the ads SDK at most adsTimeout seconds; after that the menu loads and the ads come in when the SDK
+    /// is ready. From then on the banner follows the scene.
+    /// </summary>
+    private IEnumerator WaitForAds(IAdsService ads)
+    {
+        bool ready = false;
+        ads.Initialize(() => ready = true);
+
+        float deadline = Time.realtimeSinceStartup + adsTimeout;
+        yield return new WaitUntil(() => ready || Time.realtimeSinceStartup >= deadline);
+        if (!ready) Debug.LogWarning($"[BOOT] Ads SDK not ready in {adsTimeout} s. Loading the menu anyway.");
+
+        if (Application.isPlaying) AdsServices.WatchScenes();
     }
 
     private void StartContentUpdate()

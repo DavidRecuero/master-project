@@ -15,7 +15,8 @@
         "Unity.Services.RemoteConfig",
         "Google.Play.Review",
         "Google.Play.Common",
-        "GameAnalyticsSDK"
+        "GameAnalyticsSDK",
+        "MaxSdk.Scripts"
     ],
     "includePlatforms": [],
     "excludePlatforms": [],

@@ -42,6 +42,22 @@ public static class GameTuning
     public static bool AnalyticsEnabled(RemoteValues remote, bool local) =>
         (remote ?? RemoteValues.Empty).GetBool(RemoteKeys.AnalyticsEnabled, local);
 
+    /// <summary>
+    /// The ads of this session. The switches are plain booleans (a missing key keeps the local value: off by
+    /// default); the numbers follow the usual out-of-range rule.
+    /// </summary>
+    public static AdsRules Ads(RemoteValues remote, AdsRules local)
+    {
+        RemoteValues values = remote ?? RemoteValues.Empty;
+        return new AdsRules(
+            values.GetBool(RemoteKeys.AdsEnabled, local.Enabled),
+            values.GetBool(RemoteKeys.AdsBannerEnabled, local.BannerEnabled),
+            values.GetBool(RemoteKeys.AdsInterstitialEnabled, local.InterstitialEnabled),
+            Ranged(remote, RemoteKeys.AdsInterstitialFirstLevel, local.InterstitialFirstLevel, 1, 10000),
+            Ranged(remote, RemoteKeys.AdsInterstitialCooldownSeconds, local.InterstitialCooldownSeconds, 0, 3600),
+            Ranged(remote, RemoteKeys.AdsInterstitialLevelsBetween, local.InterstitialLevelsBetween, 1, 100));
+    }
+
     // ---------- Helpers ----------
 
     private static int Ranged(RemoteValues remote, string key, int local, int min, int max) =>

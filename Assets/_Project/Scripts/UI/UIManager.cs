@@ -58,6 +58,7 @@ public class UIManager : MonoBehaviour
     private Coroutine _resultRoutine;
     private ILivesService _lives;
     private IPopupService _popups;
+    private IAdsService _ads;
     private int _reward;
 
     public void Initialize(int currentLevelIndex, Action onPlayAgainAction, ILivesService lives = null, IPopupService popups = null)
@@ -68,6 +69,9 @@ public class UIManager : MonoBehaviour
         if (popups != null) _popups = popups;
         UpdateLevelIndicator();
     }
+
+    /// <summary>Optional injection of the ads (tests). Without it, the shared AdsServices (nothing when ads are off).</summary>
+    public void InitializeAds(IAdsService ads) => _ads = ads;
 
     private void OnEnable()
     {
@@ -139,7 +143,7 @@ public class UIManager : MonoBehaviour
             else rewardView.Hide();
         }
 
-        if (won) SetupResultScreen(winTitle, winSubtitle, nextLevelButton, () => _onPlayAgainAction?.Invoke());
+        if (won) SetupResultScreen(winTitle, winSubtitle, nextLevelButton, NextLevel);
         else SetupResultScreen(loseTitle, loseSubtitle, retryButton, Retry);
 
         ResultShown?.Invoke(won);
@@ -156,7 +160,21 @@ public class UIManager : MonoBehaviour
         ILivesService lives = _lives ?? (UserDataManager.Instance != null ? UserDataManager.Instance.Lives : null);
         IPopupService popups = _popups ?? PopupService.Instance;
 
-        new LivesGate(lives, popups, noLivesPopupPrefab).TryEnter(() => _onPlayAgainAction?.Invoke());
+        // The interstitial only once the level is really going to start (not before the "out of lives" popup)
+        new LivesGate(lives, popups, noLivesPopupPrefab).TryEnter(() => ContinueAfterAd(AdPlacements.LevelRetry));
+    }
+
+    /// <summary>"Next level" after a win.</summary>
+    public void NextLevel() => ContinueAfterAd(AdPlacements.LevelWin);
+
+    /// <summary>
+    /// Leaving the result: an interstitial may show first (AdsService decides with InterstitialPolicy), then the
+    /// level loads. With ads off, or no ad loaded, the level loads at once.
+    /// </summary>
+    private void ContinueAfterAd(string placement)
+    {
+        IAdsService ads = _ads ?? AdsServices.Current;
+        ads.TryShowInterstitial(_currentLevelIndex, placement, () => _onPlayAgainAction?.Invoke());
     }
 
     /// <summary>

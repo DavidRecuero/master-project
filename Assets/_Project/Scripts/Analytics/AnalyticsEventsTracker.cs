@@ -12,7 +12,8 @@ using UnityEngine;
 ///   Resources    Coins only. Source: Reward/LevelWin. Sink: Booster/Match|Shuffle|TrayClearer, Life/Single|Refill.
 ///                The currency and item types are declared in Resources/GameAnalytics/Settings (Events tab):
 ///                GameAnalytics rejects resource events that are not declared there.
-///   Design       Booster:Used:{Type}:Free|Coins, Booster:Denied:{Type}, Lives:OutOfLives.
+///   Design       Booster:Used:{Type}:Free|Coins, Booster:Denied:{Type}, Lives:OutOfLives,
+///                Ads:Interstitial:Shown:{Placement} (LevelWin|LevelRetry).
 /// Errors and crashes are sent by the SDK itself (Settings > Advanced > Health tracking).
 ///
 /// One shared tracker for the whole session, started by the Boot (StartShared).
@@ -73,6 +74,7 @@ public sealed class AnalyticsEventsTracker
         GameEvents.OnBoosterDenied += OnBoosterDenied;
         GameEvents.OnLivesBought += OnLivesBought;
         GameEvents.OnOutOfLives += OnOutOfLives;
+        GameEvents.OnInterstitialShown += OnInterstitialShown;
     }
 
     public void Stop()
@@ -90,6 +92,7 @@ public sealed class AnalyticsEventsTracker
         GameEvents.OnBoosterDenied -= OnBoosterDenied;
         GameEvents.OnLivesBought -= OnLivesBought;
         GameEvents.OnOutOfLives -= OnOutOfLives;
+        GameEvents.OnInterstitialShown -= OnInterstitialShown;
     }
 
     // ---------- Progression ----------
@@ -145,6 +148,11 @@ public sealed class AnalyticsEventsTracker
     private void OnBoosterDenied(BoosterType type) => _analytics.Design($"Booster:Denied:{type}");
 
     private void OnOutOfLives() => _analytics.Design("Lives:OutOfLives");
+
+    // ---------- Ads ----------
+
+    private void OnInterstitialShown(string placement) =>
+        _analytics.Design($"Ads:Interstitial:Shown:{(string.IsNullOrEmpty(placement) ? "Unknown" : placement)}");
 
     // ---------- Defaults ----------
 

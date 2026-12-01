@@ -22,6 +22,14 @@ public static class RemoteKeys
     // Kill switches
     public const string AnalyticsEnabled = "analytics_enabled";
 
+    // Ads (AdsRules). Off unless the server says otherwise
+    public const string AdsEnabled = "ads_enabled";
+    public const string AdsBannerEnabled = "ads_banner_enabled";
+    public const string AdsInterstitialEnabled = "ads_interstitial_enabled";
+    public const string AdsInterstitialFirstLevel = "ads_interstitial_first_level";
+    public const string AdsInterstitialCooldownSeconds = "ads_interstitial_cooldown_seconds";
+    public const string AdsInterstitialLevelsBetween = "ads_interstitial_levels_between";
+
     // Segmentation: set by the Game Overrides, reported to analytics (see PlayerSegments)
     public const string Segment = "segment";
     public const string Experiment = "experiment";

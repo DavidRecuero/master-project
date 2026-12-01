@@ -259,6 +259,10 @@ MonoBehaviour:
     m_Localized: Vibration
     m_Metadata:
       m_Items: []
+  - m_Id: 348100000000034
+    m_Localized: Ad privacy options
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds:

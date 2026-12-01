@@ -247,6 +247,10 @@ MonoBehaviour:
     m_Key: settings.vibration
     m_Metadata:
       m_Items: []
+  - m_Id: 348100000000034
+    m_Key: privacy.ad_options
+    m_Metadata:
+      m_Items: []
   m_Metadata:
     m_Items: []
   m_KeyGenerator:

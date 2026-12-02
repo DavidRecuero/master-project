@@ -261,6 +261,14 @@ MonoBehaviour:
     m_Localized: Opciones de privacidad de anuncios
     m_Metadata:
       m_Items: []
+  - m_Id: 348100000000035
+    m_Localized: Inicio
+    m_Metadata:
+      m_Items: []
+  - m_Id: 348100000000036
+    m_Localized: Tienda
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds:

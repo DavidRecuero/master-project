@@ -251,6 +251,14 @@ MonoBehaviour:
     m_Key: privacy.ad_options
     m_Metadata:
       m_Items: []
+  - m_Id: 348100000000035
+    m_Key: menu.home
+    m_Metadata:
+      m_Items: []
+  - m_Id: 348100000000036
+    m_Key: shop.title
+    m_Metadata:
+      m_Items: []
   m_Metadata:
     m_Items: []
   m_KeyGenerator:

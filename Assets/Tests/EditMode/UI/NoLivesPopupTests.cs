@@ -32,7 +32,7 @@ public class NoLivesPopupTests
     }
 
     /// <summary>Opened through the service, with its labels and button, as LivesGate does.</summary>
-    private (NoLivesPopup popup, Button button, LocalizeStringEvent action, LocalizeStringEvent status, GameObject coin, GameObject hint) Open()
+    private (NoLivesPopup popup, Button button, LocalizeStringEvent action, LocalizeStringEvent status, GameObject coin) Open()
     {
         NoLivesPopup popup = _service.Open(_prefab);
         var button = new GameObject("BuyButton", typeof(RectTransform)).AddComponent<Button>();
@@ -41,17 +41,14 @@ public class NoLivesPopupTests
         LocalizeStringEvent status = Label(popup, "Status");
         var coin = new GameObject("Coin");
         coin.transform.SetParent(popup.transform, false);
-        var hint = new GameObject("NotEnoughCoins");
-        hint.transform.SetParent(popup.transform, false);
 
         PopupTestUtils.SetField(popup, "actionButton", button);
         PopupTestUtils.SetField(popup, "actionLabel", action);
         PopupTestUtils.SetField(popup, "statusLabel", status);
         PopupTestUtils.SetField(popup, "coinIcon", coin);
-        PopupTestUtils.SetField(popup, "notEnoughCoins", hint);
 
         popup.Initialize(_lives, () => _played++);
-        return (popup, button, action, status, coin, hint);
+        return (popup, button, action, status, coin);
     }
 
     private static LocalizeStringEvent Label(Component parent, string name)
@@ -76,7 +73,6 @@ public class NoLivesPopupTests
         Assert.AreEqual(20, Text(ui.popup, "buyText").GetVariableValue(NoLivesPopup.PriceVariable));
         Assert.IsTrue(ui.coin.activeSelf);
         Assert.IsTrue(ui.button.interactable);
-        Assert.IsFalse(ui.hint.activeSelf);
     }
 
     [Test]
@@ -93,18 +89,29 @@ public class NoLivesPopupTests
     }
 
     [Test]
-    public void NotEnoughCoins_DisablesTheButtonAndPlaysNothing()
+    public void NotEnoughCoins_OpensTheShopAndPlaysNothing()
     {
         _lives.Coins = 5;
         var ui = Open();
+        int shopRequests = 0;
+        System.Action onShop = () => shopRequests++;
+        GameEvents.OnCoinStoreRequested += onShop;
 
-        Assert.IsFalse(ui.button.interactable);
-        Assert.IsTrue(ui.hint.activeSelf);
+        try
+        {
+            Assert.IsTrue(ui.button.interactable, "Tappable: without coins it takes the player to the shop");
 
-        ui.popup.OnActionClicked();
+            ui.popup.OnActionClicked();
 
-        Assert.AreEqual(0, _played);
-        Assert.AreEqual(1, _service.Count);
+            Assert.AreEqual(1, shopRequests);
+            Assert.AreEqual(5, _lives.Coins, "Nothing is paid");
+            Assert.AreEqual(0, _played);
+            Assert.AreEqual(1, _service.Count, "The popup stays, to buy the life after the shop");
+        }
+        finally
+        {
+            GameEvents.OnCoinStoreRequested -= onShop;
+        }
     }
 
     [Test]

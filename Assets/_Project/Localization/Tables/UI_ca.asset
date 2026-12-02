@@ -261,6 +261,14 @@ MonoBehaviour:
     m_Localized: Opcions de privadesa dels anuncis
     m_Metadata:
       m_Items: []
+  - m_Id: 348100000000035
+    m_Localized: Inici
+    m_Metadata:
+      m_Items: []
+  - m_Id: 348100000000036
+    m_Localized: Botiga
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds:

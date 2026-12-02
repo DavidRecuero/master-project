@@ -118,7 +118,7 @@ public class BoosterManager : MonoBehaviour
             {
                 Debug.Log($"[BoosterManager] No free {type} left and not enough coins (needs {price}).");
                 GameEvents.TriggerBoosterDenied(type);
-                // TODO: here to open the coin store/rewarded ad flow
+                // ShopRouter opens the shop on the booster offers
                 return false;
             }
 

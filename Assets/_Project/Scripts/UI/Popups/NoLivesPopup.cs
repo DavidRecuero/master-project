@@ -28,8 +28,6 @@ public class NoLivesPopup : PopupView
     [SerializeField] private LocalizedString playText = new LocalizedString();
     [Tooltip("Coin next to the price, hidden when the button is a free PLAY")]
     [SerializeField] private GameObject coinIcon;
-    [Tooltip("\"Not enough coins\" line")]
-    [SerializeField] private GameObject notEnoughCoins;
 
     [Header("Status")]
     [Tooltip("LocalizeStringEvent of the line with the countdown (String Reference empty)")]
@@ -98,8 +96,6 @@ public class NoLivesPopup : PopupView
             Show(actionLabel, playText);
             Show(statusLabel, readyText);
             if (coinIcon != null) coinIcon.SetActive(false);
-            if (notEnoughCoins != null) notEnoughCoins.SetActive(false);
-            if (actionButton != null) actionButton.interactable = true;
             return;
         }
 
@@ -119,10 +115,7 @@ public class NoLivesPopup : PopupView
         }
         Show(actionLabel, buyText);
 
-        bool canPay = _lives.CanAfford(price);
         if (coinIcon != null) coinIcon.SetActive(true);
-        if (notEnoughCoins != null) notEnoughCoins.SetActive(!canPay);
-        if (actionButton != null) actionButton.interactable = canPay;
     }
 
     /// <summary>Buys a life (if needed) and starts the level.</summary>
@@ -136,7 +129,8 @@ public class NoLivesPopup : PopupView
             return;
         }
 
-        Refresh();   // couldn't pay
+        // Not enough coins: the shop opens on top, this popup stays to buy the life afterwards
+        GameEvents.TriggerCoinStoreRequested();
     }
 
     private void Play()

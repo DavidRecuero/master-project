@@ -215,6 +215,9 @@ public class BootManager : MonoBehaviour
         IEnumerator waitForAds = AdsStep();
         if (waitForAds != null) yield return waitForAds;
 
+        // Coins pill, "Get coins" and boosters without coins open the shop from now on
+        ShopRouter.Install();
+
         Debug.Log("[BOOT] Everything ready, loading main menu...");
 
         // Loads the Main Menu scene

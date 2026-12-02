@@ -59,6 +59,10 @@ public class SettingsPopup : PopupView
     [Tooltip("UI/settings.info, Smart String with {version} and {id}")]
     [SerializeField] private LocalizedString infoText = new LocalizedString();
 
+    [Tooltip("On in the main menu Settings page (SettingsPage prefab), which is not opened by the PopupService: " +
+             "it refreshes every time it is shown and opens its sub-popups with the shared PopupService.")]
+    [SerializeField] private bool asPage;
+
     private IAudioService _audio;
     private IHapticsService _haptics;
     private IUserDataProvider _userData;
@@ -103,6 +107,18 @@ public class SettingsPopup : PopupView
         if (deleteAccountButton != null) deleteAccountButton.onClick.RemoveListener(OnDeleteAccountClicked);
         if (abandonButton != null) abandonButton.onClick.RemoveListener(OnAbandonClicked);
     }
+
+    // As a page nobody calls NotifyOpened
+    private void OnEnable()
+    {
+        if (asPage) OnOpened();
+    }
+
+    // A page is part of the menu: nothing closes it
+    public override bool CanClose => !asPage;
+
+    /// <summary>The popup's own service, or the shared one when it is a page.</summary>
+    private IPopupService Popups => Service ?? (asPage ? PopupService.Instance : null);
 
     protected override void OnOpened()
     {
@@ -184,7 +200,7 @@ public class SettingsPopup : PopupView
             return;
         }
 
-        Service?.Open(creditsPopupPrefab);
+        Popups?.Open(creditsPopupPrefab);
     }
 
     /// <summary>
@@ -195,7 +211,7 @@ public class SettingsPopup : PopupView
     {
         if (privacySettingsPopupPrefab != null)
         {
-            Service?.Open(privacySettingsPopupPrefab);
+            Popups?.Open(privacySettingsPopupPrefab);
             return;
         }
 
@@ -212,7 +228,7 @@ public class SettingsPopup : PopupView
             return;
         }
 
-        Service?.Open(deleteAccountPopupPrefab);
+        Popups?.Open(deleteAccountPopupPrefab);
     }
 
     /// <summary>Opens the "abandon level?" confirmation on top. Nothing happens until the player confirms there.</summary>
@@ -224,6 +240,6 @@ public class SettingsPopup : PopupView
             return;
         }
 
-        Service?.Open(abandonLevelPopupPrefab);
+        Popups?.Open(abandonLevelPopupPrefab);
     }
 }

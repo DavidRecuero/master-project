@@ -219,6 +219,10 @@ public class BootManager : MonoBehaviour
         // background: the menu doesn't wait for Google Play
         ShopStep();
 
+        // Coin gain / spend sounds everywhere, starting from the loaded balance
+        if (AudioManager.Instance != null && UserDataManager.Instance != null)
+            AudioManager.Instance.StartCoinSounds(UserDataManager.Instance.Coins);
+
         Debug.Log("[BOOT] Everything ready, loading main menu...");
 
         // Loads the Main Menu scene

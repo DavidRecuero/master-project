@@ -180,7 +180,6 @@ public class ShopView : MonoBehaviour
             {
                 case PurchaseOutcome.Delivered:
                     ShowStatus(thanksText);
-                    if (product.Kind == IapProductKind.Coins) PlayCoinsGain();
                     break;
                 case PurchaseOutcome.PendingPayment: ShowStatus(pendingText); break;
                 case PurchaseOutcome.Cancelled: break;
@@ -190,13 +189,6 @@ public class ShopView : MonoBehaviour
             Rebuild();
         });
         RefreshInteractable();
-    }
-
-    // In a level the gameplay audio already plays it when the coins go up
-    private static void PlayCoinsGain()
-    {
-        if (FindFirstObjectByType<GameplayAudio>() == null && AudioManager.Instance != null)
-            AudioManager.Instance.PlaySfx(SfxId.CoinsGain);
     }
 
     private void BuyOffer(BoosterType type)

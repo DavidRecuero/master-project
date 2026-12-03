@@ -40,6 +40,7 @@ public class AudioManager : MonoBehaviour, IAudioService
     private readonly System.Random _rng = new System.Random();
 
     private AudioSettingsStore _settings;
+    private CoinsAudioRouter _coins;
     private bool _musicEnabled = true;
     private float _musicVolume = 1f;
     private bool _sfxEnabled = true;
@@ -74,7 +75,19 @@ public class AudioManager : MonoBehaviour, IAudioService
 
     private void OnDestroy()
     {
+        _coins?.Unsubscribe();
         if (Instance == this) Instance = null;
+    }
+
+    /// <summary>
+    /// Coin gain / spend sounds from now on, in every scene. Called by the Boot once the player's coins are loaded
+    /// (the starting balance tells gains from spends). Calling it again does nothing.
+    /// </summary>
+    public void StartCoinSounds(int startingCoins)
+    {
+        if (_coins != null) return;
+        _coins = new CoinsAudioRouter(this, startingCoins);
+        _coins.Subscribe();
     }
 
     private void CreateSources()

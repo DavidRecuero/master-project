@@ -18,21 +18,18 @@ public class GameplayAudioRouter
     private readonly ComboTracker _combo;
 
     private int _lastFreeSlots = int.MaxValue;
-    private int _lastCoins;
     private bool _levelEnded;
     private bool _subscribed;
 
     /// <param name="audio">Where sounds go.</param>
     /// <param name="now">Current time in seconds (Time.unscaledTime in the game).</param>
     /// <param name="freeTraySlots">Free slots in the tray right now. Null disables the tray warning.</param>
-    /// <param name="startingCoins">Coin balance when the level starts, to tell gains from spends.</param>
     public GameplayAudioRouter(IAudioService audio, Func<float> now, Func<int> freeTraySlots = null,
-                               int startingCoins = 0, ComboTracker combo = null)
+                               ComboTracker combo = null)
     {
         _audio = audio;
         _now = now ?? (() => 0f);
         _freeTraySlots = freeTraySlots;
-        _lastCoins = startingCoins;
         _combo = combo ?? new ComboTracker();
     }
 
@@ -52,7 +49,6 @@ public class GameplayAudioRouter
         GameEvents.OnBarrelDamaged += HandleBarrelDamaged;
         GameEvents.OnFogMoved += HandleFogMoved;
         GameEvents.OnHiddenItemRevealed += HandleHiddenRevealed;
-        GameEvents.OnCoinsChanged += HandleCoinsChanged;
     }
 
     public void Unsubscribe()
@@ -71,7 +67,6 @@ public class GameplayAudioRouter
         GameEvents.OnBarrelDamaged -= HandleBarrelDamaged;
         GameEvents.OnFogMoved -= HandleFogMoved;
         GameEvents.OnHiddenItemRevealed -= HandleHiddenRevealed;
-        GameEvents.OnCoinsChanged -= HandleCoinsChanged;
     }
 
     // ---------- Handlers ----------
@@ -150,13 +145,6 @@ public class GameplayAudioRouter
     private void HandleHiddenRevealed(Item item)
     {
         _audio?.PlaySfx(SfxId.HiddenReveal);
-    }
-
-    private void HandleCoinsChanged(int balance)
-    {
-        if (balance > _lastCoins) _audio?.PlaySfx(SfxId.CoinsGain);
-        else if (balance < _lastCoins) _audio?.PlaySfx(SfxId.CoinsSpend);
-        _lastCoins = balance;
     }
 
     public static SfxId SfxForBooster(BoosterType type)

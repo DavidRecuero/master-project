@@ -42,7 +42,6 @@ public class ShopItemView : MonoBehaviour
     private Action _onBuy;
     private Action _onDenied;
     private bool _affordable = true;
-    private bool _paidWithCoins;
     private Coroutine _wiggle;
 
     private void Awake()
@@ -81,7 +80,6 @@ public class ShopItemView : MonoBehaviour
     {
         _onBuy = onBuy;
         _onDenied = null;
-        _paidWithCoins = false;
         if (priceLabel != null) priceLabel.text = price ?? "";
         if (priceCoin != null) priceCoin.SetActive(false);
         SetAffordable(true);
@@ -115,7 +113,6 @@ public class ShopItemView : MonoBehaviour
     private void Fill(Sprite sprite, bool framed, string amount, string price, bool paidWithCoins, int savingPercent,
                       Action onBuy)
     {
-        _paidWithCoins = paidWithCoins;
         _onBuy = onBuy;
 
         if (icon != null)
@@ -145,9 +142,6 @@ public class ShopItemView : MonoBehaviour
         if (_affordable)
         {
             Feedback(SfxId.ButtonClick, HapticType.Selection);
-            // In a level the gameplay audio already plays it when the coins go down
-            if (_paidWithCoins && FindFirstObjectByType<GameplayAudio>() == null && AudioManager.Instance != null)
-                AudioManager.Instance.PlaySfx(SfxId.CoinsSpend);
             _onBuy?.Invoke();
             return;
         }

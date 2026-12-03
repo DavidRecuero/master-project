@@ -19,21 +19,18 @@ public class GameplayAudio : MonoBehaviour
     public float jingleDuckSeconds = 3f;
 
     private IAudioService _audio;
-    private IUserDataProvider _userData;
     private GameplayAudioRouter _router;
 
     /// <summary>Optional injection for tests or a different setup.</summary>
-    public void Initialize(IAudioService audio, IUserDataProvider userData = null)
+    public void Initialize(IAudioService audio)
     {
         _audio = audio;
-        _userData = userData;
     }
 
     private void Awake()
     {
         if (trayManager == null) trayManager = FindFirstObjectByType<TrayManager>();
         _audio ??= AudioManager.Instance;
-        _userData ??= UserDataManager.Instance;
 
         if (_audio == null) Debug.LogWarning("[GameplayAudio] No AudioManager found. Play from the Boot scene to hear sounds.");
     }
@@ -46,7 +43,6 @@ public class GameplayAudio : MonoBehaviour
             _audio,
             () => Time.unscaledTime,
             trayManager != null ? () => trayManager.maxCapacity - trayManager.TrayItems.Count : (System.Func<int>)null,
-            _userData != null ? _userData.Coins : 0,
             new ComboTracker(comboWindow, comboMaxSteps))
         {
             warningFreeSlots = warningFreeSlots,

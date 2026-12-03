@@ -13,7 +13,7 @@ public class GameplayAudioRouterTests
         _audio = new FakeAudioService();
         _now = 0f;
         _freeSlots = 7;
-        _router = new GameplayAudioRouter(_audio, () => _now, () => _freeSlots, startingCoins: 100,
+        _router = new GameplayAudioRouter(_audio, () => _now, () => _freeSlots,
                                           combo: new ComboTracker(window: 2f, maxSteps: 4, semitonesPerStep: 2f));
         _router.Subscribe();
     }
@@ -144,20 +144,6 @@ public class GameplayAudioRouterTests
     {
         GameEvents.TriggerHiddenItemRevealed(null);
         Assert.AreEqual(SfxId.HiddenReveal, _audio.Last);
-    }
-
-    [Test]
-    public void Coins_UpIsGain_DownIsSpend_SameIsSilent()
-    {
-        GameEvents.TriggerCoinsChanged(150);
-        Assert.AreEqual(SfxId.CoinsGain, _audio.Last);
-
-        GameEvents.TriggerCoinsChanged(120);
-        Assert.AreEqual(SfxId.CoinsSpend, _audio.Last);
-
-        int before = _audio.Sfx.Count;
-        GameEvents.TriggerCoinsChanged(120);
-        Assert.AreEqual(before, _audio.Sfx.Count);
     }
 
     [Test]

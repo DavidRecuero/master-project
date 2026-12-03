@@ -16,12 +16,9 @@ public static class AdsServices
 
     public static IAdsService Current => _current ?? None;
 
-    /// <summary>
-    /// The real service. No ads SDK for now (AppLovin MAX removed, AdMob comes next): it shows nothing and
-    /// reserves no space, whatever Remote Config says.
-    /// </summary>
+    /// <summary>The real service: AdMob with the ad unit IDs of Resources/Ads/AdUnitIds.</summary>
     public static IAdsService CreateDefault(AdsRules rules) =>
-        new AdsService(rules, null, new SystemClock());
+        new AdsService(rules, new AdMobAdsBackend(AdUnitIds.Load()), new SystemClock());
 
     /// <summary>Replaces the shared service (Boot, tests). Null goes back to the one that does nothing.</summary>
     public static void Set(IAdsService service)

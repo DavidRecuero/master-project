@@ -35,6 +35,7 @@ MonoBehaviour:
     m_Url: https://package.openupm.com
     m_Scopes:
     - com.gameanalytics
+    - com.google.ads.mobile
     - com.google.play.common
     - com.google.play.core
     - com.google.play.review

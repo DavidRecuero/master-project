@@ -48,6 +48,12 @@ public interface IAnalyticsBackend
     void Design(string eventId, float? value = null);
 
     /// <summary>
+    /// Business (revenue) event for a Google Play purchase: currency, price in cents, item type and ID, where it
+    /// was bought, and Google's purchase data and signature so the provider can verify it.
+    /// </summary>
+    void Business(string currency, int amountInCents, string itemType, string itemId, string cartType, string receipt, string signature);
+
+    /// <summary>
     /// Custom dimensions attached to the events from now on: 01 = segment, 02 = A/B variant, 03 = lifecycle
     /// (see PlayerSegments). The values must be declared in the provider settings. Null or empty: left as it was.
     /// </summary>

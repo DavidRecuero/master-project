@@ -46,6 +46,15 @@ public class UserProfile
     /// <summary>Different UTC days with at least one launch (segmentation: active players).</summary>
     public int DaysPlayed;
 
+    /// <summary>Bought "Remove ads". Also restored from Google Play on a new device.</summary>
+    public bool NoAds;
+
+    /// <summary>
+    /// Store transactions already delivered (the last ones only), so a purchase Google sends again after a crash
+    /// never gives its coins twice.
+    /// </summary>
+    public List<string> DeliveredPurchases = new List<string>();
+
     public UserProfile()
     {
         CurrentLevel = 1;       //starting values

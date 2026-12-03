@@ -9,12 +9,15 @@ using UnityEngine;
 /// The measuring plan:
 ///   Progression  Start / Complete / Fail "Level_012" (abandoning counts as Fail, plus the design event
 ///                Level:Abandoned with the level as value). Levels forced with Tools > Level Loader are not sent.
-///   Resources    Coins only. Source: Reward/LevelWin. Sink: Booster/Match|Shuffle|TrayClearer, Life/Single|Refill,
-///                Shop/{Type}Pack (booster offers of the shop).
+///   Resources    Coins only. Source: Reward/LevelWin. Sink: Booster/Match|Shuffle|TrayClearer, Life/Single|Refill.
 ///                The currency and item types are declared in Resources/GameAnalytics/Settings (Events tab):
 ///                GameAnalytics rejects resource events that are not declared there.
 ///   Design       Booster:Used:{Type}:Free|Coins, Booster:Denied:{Type}, Lives:OutOfLives,
-///                Ads:Interstitial:Shown:{Placement} (LevelWin|LevelRetry).
+///                Ads:Interstitial:Shown:{Placement} (LevelWin|LevelRetry),
+///                Shop:Iap:{Cancelled|PendingPayment|Failed|InvalidReceipt|Unavailable}:{productId}.
+///   Business     IAP revenue: currency, price in cents, "Coins"|"NoAds", product ID, cart "Shop" (Google receipt).
+///   Resource     Source "Coins" {n} "IAP" {productId}; Sink "Coins" {price} "Shop" "{Type}Pack" (booster offers).
+///                Item types "IAP" and "Shop" are declared in the GameAnalytics settings.
 /// Errors and crashes are sent by the SDK itself (Settings > Advanced > Health tracking).
 ///
 /// One shared tracker for the whole session, started by the Boot (StartShared).
@@ -25,6 +28,7 @@ public sealed class AnalyticsEventsTracker
     public const string ItemReward = "Reward";
     public const string ItemBooster = "Booster";
     public const string ItemLife = "Life";
+    public const string ItemIap = "IAP";
     public const string ItemShop = "Shop";
 
     private static AnalyticsEventsTracker _shared;
@@ -75,9 +79,11 @@ public sealed class AnalyticsEventsTracker
         GameEvents.OnBoosterUsed += OnBoosterUsed;
         GameEvents.OnBoosterDenied += OnBoosterDenied;
         GameEvents.OnLivesBought += OnLivesBought;
-        GameEvents.OnShopBoostersBought += OnShopBoostersBought;
         GameEvents.OnOutOfLives += OnOutOfLives;
         GameEvents.OnInterstitialShown += OnInterstitialShown;
+        GameEvents.OnIapPurchased += OnIapPurchased;
+        GameEvents.OnIapNotPurchased += OnIapNotPurchased;
+        GameEvents.OnShopBoostersBought += OnShopBoostersBought;
     }
 
     public void Stop()
@@ -94,9 +100,11 @@ public sealed class AnalyticsEventsTracker
         GameEvents.OnBoosterUsed -= OnBoosterUsed;
         GameEvents.OnBoosterDenied -= OnBoosterDenied;
         GameEvents.OnLivesBought -= OnLivesBought;
-        GameEvents.OnShopBoostersBought -= OnShopBoostersBought;
         GameEvents.OnOutOfLives -= OnOutOfLives;
         GameEvents.OnInterstitialShown -= OnInterstitialShown;
+        GameEvents.OnIapPurchased -= OnIapPurchased;
+        GameEvents.OnIapNotPurchased -= OnIapNotPurchased;
+        GameEvents.OnShopBoostersBought -= OnShopBoostersBought;
     }
 
     // ---------- Progression ----------
@@ -140,9 +148,6 @@ public sealed class AnalyticsEventsTracker
     private void OnLivesBought(int lives, int price) =>
         _analytics.Resource(AnalyticsResourceFlow.Sink, Currency, price, ItemLife, lives == 1 ? "Single" : "Refill");
 
-    private void OnShopBoostersBought(BoosterType type, int units, int price) =>
-        _analytics.Resource(AnalyticsResourceFlow.Sink, Currency, price, ItemShop, $"{type}Pack");
-
     // ---------- Design ----------
 
     private void OnBoosterUsed(BoosterType type)
@@ -169,4 +174,27 @@ public sealed class AnalyticsEventsTracker
         if (game == null || game.IsDebugLevel) return null;
         return game.CurrentLevelIndex;
     }
+
+    // ---------- Shop ----------
+
+    private void OnIapPurchased(IapPurchaseInfo info)
+    {
+        if (info == null) return;
+
+        bool isNoAds = info.ProductId == ShopCatalog.NoAdsId;
+        info.TryGetGooglePlayData(out string receipt, out string signature);
+        _analytics.Business(info.Currency, info.AmountInCents, isNoAds ? "NoAds" : "Coins", info.ProductId, "Shop", receipt, signature);
+
+        if (!isNoAds && ShopCatalog.TryGet(info.ProductId, out IapProduct product))
+        {
+            int coins = ShopServices.Current.CoinsOf(product);
+            _analytics.Resource(AnalyticsResourceFlow.Source, Currency, coins, ItemIap, info.ProductId);
+        }
+    }
+
+    private void OnIapNotPurchased(string productId, PurchaseOutcome outcome) =>
+        _analytics.Design($"Shop:Iap:{outcome}:{(string.IsNullOrEmpty(productId) ? "Unknown" : productId)}");
+
+    private void OnShopBoostersBought(BoosterType type, int units, int price) =>
+        _analytics.Resource(AnalyticsResourceFlow.Sink, Currency, price, ItemShop, $"{type}Pack");
 }

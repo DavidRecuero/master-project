@@ -175,6 +175,43 @@ public class UserDataManager : MonoBehaviour, IUserDataProvider, IBoosterInvento
 
     // --- IShopWallet (shop purchases) ---
 
+    /// <summary>Transactions kept in DeliveredPurchases. Google redelivers within days, so the last ones are enough.</summary>
+    private const int MaxDeliveredPurchases = 100;
+
+    public bool NoAds => Profile != null && Profile.NoAds;
+
+    public bool WasDelivered(string transactionId) =>
+        Profile != null && !string.IsNullOrEmpty(transactionId)
+        && Profile.DeliveredPurchases != null && Profile.DeliveredPurchases.Contains(transactionId);
+
+    public bool DeliverPurchase(string transactionId, int coins, bool noAds)
+    {
+        if (Profile == null || WasDelivered(transactionId)) return false;
+
+        if (coins > 0) Profile.Coins += coins;
+        if (noAds) Profile.NoAds = true;
+
+        if (!string.IsNullOrEmpty(transactionId))
+        {
+            Profile.DeliveredPurchases ??= new System.Collections.Generic.List<string>();
+            Profile.DeliveredPurchases.Add(transactionId);
+            while (Profile.DeliveredPurchases.Count > MaxDeliveredPurchases) Profile.DeliveredPurchases.RemoveAt(0);
+        }
+
+        // One save for everything: the coins and the "already delivered" mark can never get out of step
+        Save();
+        if (coins > 0) GameEvents.TriggerCoinsChanged(Profile.Coins);
+        return true;
+    }
+
+    public void RestoreNoAds()
+    {
+        if (Profile == null || Profile.NoAds) return;
+
+        Profile.NoAds = true;
+        Save();
+    }
+
     public bool TryBuyBoosters(BoosterType type, int units, int price)
     {
         if (Profile == null || units <= 0 || price < 0 || Profile.Coins < price) return false;

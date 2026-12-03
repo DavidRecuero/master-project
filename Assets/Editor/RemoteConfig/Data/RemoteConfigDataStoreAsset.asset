@@ -12,6 +12,108 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 469c24fdb3bd6431b92cc1465bd9166b, type: 3}
   m_Name: RemoteConfigDataStoreAsset
   m_EditorClassIdentifier: Unity.RemoteConfig.Editor::Unity.RemoteConfig.Editor.RemoteConfigDataStore
-  _rsKeyList: '[]'
-  _rsLastCachedKeyList: '[]'
-  _environments: '[]'
+  _rsKeyList: "[\r\n  {\r\n    \"metadata\": {\r\n      \"entityId\": \"59eab45f-53ea-459f-8626-9185ecbe180d\"\r\n   
+    },\r\n    \"rs\": {\r\n      \"key\": \"lives_max\",\r\n      \"type\": \"int\",\r\n     
+    \"value\": 5\r\n    }\r\n  },\r\n  {\r\n    \"metadata\": {\r\n      \"entityId\":
+    \"c3f57fa1-a86d-40af-b409-2e6807916b32\"\r\n    },\r\n    \"rs\": {\r\n     
+    \"key\": \"lives_minutes_per_life\",\r\n      \"type\": \"int\",\r\n      \"value\":
+    30\r\n    }\r\n  },\r\n  {\r\n    \"metadata\": {\r\n      \"entityId\": \"35dd31f4-125d-493a-a942-446bb12cab3f\"\r\n   
+    },\r\n    \"rs\": {\r\n      \"key\": \"lives_coins_per_life\",\r\n      \"type\":
+    \"int\",\r\n      \"value\": 20\r\n    }\r\n  },\r\n  {\r\n    \"metadata\":
+    {\r\n      \"entityId\": \"cd982b52-f177-4c29-90e0-bfe867c02ff7\"\r\n    },\r\n   
+    \"rs\": {\r\n      \"key\": \"reward_coins_per_win\",\r\n      \"type\": \"int\",\r\n     
+    \"value\": 4\r\n    }\r\n  },\r\n  {\r\n    \"metadata\": {\r\n      \"entityId\":
+    \"1c0c8b28-3a6f-487e-bf67-900e4a79af28\"\r\n    },\r\n    \"rs\": {\r\n     
+    \"key\": \"rateus_first_level\",\r\n      \"type\": \"int\",\r\n      \"value\":
+    8\r\n    }\r\n  },\r\n  {\r\n    \"metadata\": {\r\n      \"entityId\": \"ce7cac02-bfe6-4406-b6eb-5ac2be669163\"\r\n   
+    },\r\n    \"rs\": {\r\n      \"key\": \"rateus_max_prompts\",\r\n      \"type\":
+    \"int\",\r\n      \"value\": 3\r\n    }\r\n  },\r\n  {\r\n    \"metadata\": {\r\n     
+    \"entityId\": \"906f39db-3a1e-4afb-9825-d605761967df\"\r\n    },\r\n    \"rs\":
+    {\r\n      \"key\": \"rateus_days_between\",\r\n      \"type\": \"int\",\r\n     
+    \"value\": 30\r\n    }\r\n  },\r\n  {\r\n    \"metadata\": {\r\n      \"entityId\":
+    \"02b1c0e7-47b9-4d35-8775-09b553ee59b0\"\r\n    },\r\n    \"rs\": {\r\n     
+    \"key\": \"rateus_delay_seconds\",\r\n      \"type\": \"float\",\r\n      \"value\":
+    0.0\r\n    }\r\n  },\r\n  {\r\n    \"metadata\": {\r\n      \"entityId\": \"8a26f3e3-0098-44fa-9eef-44ca0df11775\"\r\n   
+    },\r\n    \"rs\": {\r\n      \"key\": \"booster_match_price\",\r\n      \"type\":
+    \"int\",\r\n      \"value\": 15\r\n    }\r\n  },\r\n  {\r\n    \"metadata\":
+    {\r\n      \"entityId\": \"2712f14e-6b6b-40a5-9f6f-b690c12f203c\"\r\n    },\r\n   
+    \"rs\": {\r\n      \"key\": \"booster_match_starter\",\r\n      \"type\": \"int\",\r\n     
+    \"value\": 20\r\n    }\r\n  },\r\n  {\r\n    \"metadata\": {\r\n      \"entityId\":
+    \"ef11d5b9-45a6-483f-bde1-0aa349e20944\"\r\n    },\r\n    \"rs\": {\r\n     
+    \"key\": \"booster_shuffle_price\",\r\n      \"type\": \"int\",\r\n      \"value\":
+    10\r\n    }\r\n  },\r\n  {\r\n    \"metadata\": {\r\n      \"entityId\": \"36bd30b2-fda6-4f53-bbdd-1558fd37ad75\"\r\n   
+    },\r\n    \"rs\": {\r\n      \"key\": \"booster_shuffle_starter\",\r\n      \"type\":
+    \"int\",\r\n      \"value\": 25\r\n    }\r\n  },\r\n  {\r\n    \"metadata\":
+    {\r\n      \"entityId\": \"f1c4d64a-0da9-42e3-adc0-6ef4a209fb14\"\r\n    },\r\n   
+    \"rs\": {\r\n      \"key\": \"booster_trayclearer_price\",\r\n      \"type\":
+    \"int\",\r\n      \"value\": 5\r\n    }\r\n  },\r\n  {\r\n    \"metadata\": {\r\n     
+    \"entityId\": \"40c58636-e3de-4ef9-a948-b5456ecb94c9\"\r\n    },\r\n    \"rs\":
+    {\r\n      \"key\": \"booster_trayclearer_starter\",\r\n      \"type\": \"int\",\r\n     
+    \"value\": 10\r\n    }\r\n  },\r\n  {\r\n    \"metadata\": {\r\n      \"entityId\":
+    \"d15823a6-f576-4c33-802e-60e9be5184b4\"\r\n    },\r\n    \"rs\": {\r\n     
+    \"key\": \"analytics_enabled\",\r\n      \"type\": \"bool\",\r\n      \"value\":
+    true\r\n    }\r\n  },\r\n  {\r\n    \"metadata\": {\r\n      \"entityId\": \"195b9960-a72d-462d-a8f6-e57081ea69ec\"\r\n   
+    },\r\n    \"rs\": {\r\n      \"key\": \"segment\",\r\n      \"type\": \"string\",\r\n     
+    \"value\": \"default\"\r\n    }\r\n  },\r\n  {\r\n    \"metadata\": {\r\n     
+    \"entityId\": \"de866979-de40-438c-bb78-dbd61d1c35a8\"\r\n    },\r\n    \"rs\":
+    {\r\n      \"key\": \"experiment\",\r\n      \"type\": \"string\",\r\n      \"value\":
+    \"none\"\r\n    }\r\n  },\r\n  {\r\n    \"metadata\": {\r\n      \"entityId\":
+    \"d111c58d-4df8-41a2-988c-ffb7be530d1f\"\r\n    },\r\n    \"rs\": {\r\n     
+    \"key\": \"lifecycle\",\r\n      \"type\": \"string\",\r\n      \"value\": \"none\"\r\n   
+    }\r\n  }\r\n]"
+  _rsLastCachedKeyList: "[\r\n  {\r\n    \"metadata\": {\r\n      \"entityId\": \"59eab45f-53ea-459f-8626-9185ecbe180d\"\r\n   
+    },\r\n    \"rs\": {\r\n      \"key\": \"lives_max\",\r\n      \"type\": \"int\",\r\n     
+    \"value\": 5\r\n    }\r\n  },\r\n  {\r\n    \"metadata\": {\r\n      \"entityId\":
+    \"c3f57fa1-a86d-40af-b409-2e6807916b32\"\r\n    },\r\n    \"rs\": {\r\n     
+    \"key\": \"lives_minutes_per_life\",\r\n      \"type\": \"int\",\r\n      \"value\":
+    30\r\n    }\r\n  },\r\n  {\r\n    \"metadata\": {\r\n      \"entityId\": \"35dd31f4-125d-493a-a942-446bb12cab3f\"\r\n   
+    },\r\n    \"rs\": {\r\n      \"key\": \"lives_coins_per_life\",\r\n      \"type\":
+    \"int\",\r\n      \"value\": 20\r\n    }\r\n  },\r\n  {\r\n    \"metadata\":
+    {\r\n      \"entityId\": \"cd982b52-f177-4c29-90e0-bfe867c02ff7\"\r\n    },\r\n   
+    \"rs\": {\r\n      \"key\": \"reward_coins_per_win\",\r\n      \"type\": \"int\",\r\n     
+    \"value\": 4\r\n    }\r\n  },\r\n  {\r\n    \"metadata\": {\r\n      \"entityId\":
+    \"1c0c8b28-3a6f-487e-bf67-900e4a79af28\"\r\n    },\r\n    \"rs\": {\r\n     
+    \"key\": \"rateus_first_level\",\r\n      \"type\": \"int\",\r\n      \"value\":
+    8\r\n    }\r\n  },\r\n  {\r\n    \"metadata\": {\r\n      \"entityId\": \"ce7cac02-bfe6-4406-b6eb-5ac2be669163\"\r\n   
+    },\r\n    \"rs\": {\r\n      \"key\": \"rateus_max_prompts\",\r\n      \"type\":
+    \"int\",\r\n      \"value\": 3\r\n    }\r\n  },\r\n  {\r\n    \"metadata\": {\r\n     
+    \"entityId\": \"906f39db-3a1e-4afb-9825-d605761967df\"\r\n    },\r\n    \"rs\":
+    {\r\n      \"key\": \"rateus_days_between\",\r\n      \"type\": \"int\",\r\n     
+    \"value\": 30\r\n    }\r\n  },\r\n  {\r\n    \"metadata\": {\r\n      \"entityId\":
+    \"02b1c0e7-47b9-4d35-8775-09b553ee59b0\"\r\n    },\r\n    \"rs\": {\r\n     
+    \"key\": \"rateus_delay_seconds\",\r\n      \"type\": \"float\",\r\n      \"value\":
+    0.0\r\n    }\r\n  },\r\n  {\r\n    \"metadata\": {\r\n      \"entityId\": \"8a26f3e3-0098-44fa-9eef-44ca0df11775\"\r\n   
+    },\r\n    \"rs\": {\r\n      \"key\": \"booster_match_price\",\r\n      \"type\":
+    \"int\",\r\n      \"value\": 15\r\n    }\r\n  },\r\n  {\r\n    \"metadata\":
+    {\r\n      \"entityId\": \"2712f14e-6b6b-40a5-9f6f-b690c12f203c\"\r\n    },\r\n   
+    \"rs\": {\r\n      \"key\": \"booster_match_starter\",\r\n      \"type\": \"int\",\r\n     
+    \"value\": 20\r\n    }\r\n  },\r\n  {\r\n    \"metadata\": {\r\n      \"entityId\":
+    \"ef11d5b9-45a6-483f-bde1-0aa349e20944\"\r\n    },\r\n    \"rs\": {\r\n     
+    \"key\": \"booster_shuffle_price\",\r\n      \"type\": \"int\",\r\n      \"value\":
+    10\r\n    }\r\n  },\r\n  {\r\n    \"metadata\": {\r\n      \"entityId\": \"36bd30b2-fda6-4f53-bbdd-1558fd37ad75\"\r\n   
+    },\r\n    \"rs\": {\r\n      \"key\": \"booster_shuffle_starter\",\r\n      \"type\":
+    \"int\",\r\n      \"value\": 25\r\n    }\r\n  },\r\n  {\r\n    \"metadata\":
+    {\r\n      \"entityId\": \"f1c4d64a-0da9-42e3-adc0-6ef4a209fb14\"\r\n    },\r\n   
+    \"rs\": {\r\n      \"key\": \"booster_trayclearer_price\",\r\n      \"type\":
+    \"int\",\r\n      \"value\": 5\r\n    }\r\n  },\r\n  {\r\n    \"metadata\": {\r\n     
+    \"entityId\": \"40c58636-e3de-4ef9-a948-b5456ecb94c9\"\r\n    },\r\n    \"rs\":
+    {\r\n      \"key\": \"booster_trayclearer_starter\",\r\n      \"type\": \"int\",\r\n     
+    \"value\": 10\r\n    }\r\n  },\r\n  {\r\n    \"metadata\": {\r\n      \"entityId\":
+    \"d15823a6-f576-4c33-802e-60e9be5184b4\"\r\n    },\r\n    \"rs\": {\r\n     
+    \"key\": \"analytics_enabled\",\r\n      \"type\": \"bool\",\r\n      \"value\":
+    true\r\n    }\r\n  },\r\n  {\r\n    \"metadata\": {\r\n      \"entityId\": \"195b9960-a72d-462d-a8f6-e57081ea69ec\"\r\n   
+    },\r\n    \"rs\": {\r\n      \"key\": \"segment\",\r\n      \"type\": \"string\",\r\n     
+    \"value\": \"default\"\r\n    }\r\n  },\r\n  {\r\n    \"metadata\": {\r\n     
+    \"entityId\": \"de866979-de40-438c-bb78-dbd61d1c35a8\"\r\n    },\r\n    \"rs\":
+    {\r\n      \"key\": \"experiment\",\r\n      \"type\": \"string\",\r\n      \"value\":
+    \"none\"\r\n    }\r\n  },\r\n  {\r\n    \"metadata\": {\r\n      \"entityId\":
+    \"d111c58d-4df8-41a2-988c-ffb7be530d1f\"\r\n    },\r\n    \"rs\": {\r\n     
+    \"key\": \"lifecycle\",\r\n      \"type\": \"string\",\r\n      \"value\": \"none\"\r\n   
+    }\r\n  }\r\n]"
+  _environments: "[\r\n  {\r\n    \"projectId\": \"822f0788-c148-4aa3-bff6-9ec6384b6a0d\",\r\n   
+    \"name\": \"production\",\r\n    \"id\": \"265d4d42-9fbf-4be4-807f-7cbf1ce099f7\",\r\n   
+    \"isDefault\": true,\r\n    \"createdAt\": \"2026-09-07T18:05:39Z\",\r\n    \"updatedAt\":
+    \"2026-09-07T18:05:39Z\"\r\n  },\r\n  {\r\n    \"projectId\": \"822f0788-c148-4aa3-bff6-9ec6384b6a0d\",\r\n   
+    \"name\": \"development\",\r\n    \"id\": \"344f76e1-9cb2-4ec8-8095-34566829bba7\",\r\n   
+    \"isDefault\": false,\r\n    \"createdAt\": \"2026-11-02T09:37:14Z\",\r\n   
+    \"updatedAt\": \"2026-11-02T09:37:14Z\"\r\n  }\r\n]"

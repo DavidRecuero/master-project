@@ -1,16 +1,34 @@
 using System.Collections.Generic;
 using UnityEngine;
+using UnityEngine.Localization;
+using UnityEngine.Localization.Components;
 using UnityEngine.UI;
 
 /// <summary>
 /// The shop content, the same in the main menu "Shop" tab and in the shop popup of the level:
-///   - Boosters: the coin offers (10 units cheaper than one by one), always. Grey without enough coins (tapping
-///     it then gives error feedback instead of buying).
-/// The real-money products (no ads, coin packs) arrive in their own sections, above the boosters.
+///   - No ads: one wide row, until the player owns it.
+///   - Coins: the real-money packs.
+///     Both only when Remote Config turns real money on (iap_enabled) and Google Play answered. Prices come from
+///     the store, in the player's currency.
+///   - Boosters: the coin offers (10 units cheaper than one by one), always. Grey without enough coins: tapping
+///     it gives error feedback and, if the coin packs are shown, scrolls to them.
+/// A status line tells how a purchase ended (thanks, pending payment, failed). Cancelling says nothing.
 /// </summary>
 public class ShopView : MonoBehaviour
 {
     [SerializeField] private ScrollRect scroll;
+
+    [Header("No ads")]
+    [Tooltip("Header + row, hidden when real money is off or \"Remove ads\" is owned")]
+    [SerializeField] private GameObject noAdsSection;
+    [SerializeField] private ShopItemView noAdsItem;
+
+    [Header("Coins")]
+    [Tooltip("Header + grid of the coin packs, hidden when real money is off")]
+    [SerializeField] private RectTransform coinsSection;
+    [SerializeField] private Transform coinsGrid;
+    [Tooltip("One per coin pack, smallest first")]
+    [SerializeField] private Sprite[] coinPackIcons;
 
     [Header("Boosters")]
     [SerializeField] private RectTransform boostersSection;
@@ -21,8 +39,20 @@ public class ShopView : MonoBehaviour
     [Header("Cards")]
     [SerializeField] private ShopItemView itemPrefab;
 
+    [Header("Status")]
+    [SerializeField] private LocalizeStringEvent statusLabel;
+    [SerializeField] private LocalizedString pendingText = new LocalizedString();
+    [SerializeField] private LocalizedString failedText = new LocalizedString();
+    [SerializeField] private LocalizedString thanksText = new LocalizedString();
+
+    [Tooltip("Seconds between checks while the store is still connecting")]
+    [SerializeField] private float storeCheckSeconds = 0.5f;
+
+    private readonly List<ShopItemView> _coinItems = new List<ShopItemView>();
     private readonly List<(ShopItemView view, BoosterOffer offer)> _offerItems = new List<(ShopItemView, BoosterOffer)>();
     private ShopService _shop;
+    private bool _shownIap;
+    private float _nextStoreCheck;
 
     /// <summary>Optional injection (tests). Without it, the shared shop of the Boot.</summary>
     public void Initialize(ShopService shop)
@@ -36,6 +66,8 @@ public class ShopView : MonoBehaviour
     private void OnEnable()
     {
         GameEvents.OnCoinsChanged += HandleCoinsChanged;
+        GameEvents.OnNoAdsOwned += Rebuild;
+        HideStatus();
         Rebuild();
         if (scroll != null) scroll.verticalNormalizedPosition = 1f;
     }
@@ -43,12 +75,29 @@ public class ShopView : MonoBehaviour
     private void OnDisable()
     {
         GameEvents.OnCoinsChanged -= HandleCoinsChanged;
+        GameEvents.OnNoAdsOwned -= Rebuild;
+    }
+
+    // The store connects in the background: the products appear as soon as it answers
+    private void Update()
+    {
+        if (_shownIap || !Shop.Rules.IapEnabled || Time.unscaledTime < _nextStoreCheck) return;
+        _nextStoreCheck = Time.unscaledTime + storeCheckSeconds;
+        if (Shop.IapAvailable) Rebuild();
     }
 
     /// <summary>Scrolls to the booster offers (opened from a booster the player couldn't pay).</summary>
-    public void FocusBoosters()
+    public void FocusBoosters() => FocusOn(boostersSection);
+
+    /// <summary>Scrolls to the coin packs, if they are shown.</summary>
+    public void FocusCoins()
     {
-        if (scroll == null || boostersSection == null) return;
+        if (coinsSection != null && coinsSection.gameObject.activeInHierarchy) FocusOn(coinsSection);
+    }
+
+    private void FocusOn(RectTransform section)
+    {
+        if (scroll == null || section == null) return;
 
         Canvas.ForceUpdateCanvases();
         RectTransform content = scroll.content;
@@ -57,7 +106,7 @@ public class ShopView : MonoBehaviour
         if (scrollable <= 0f) return;
 
         // Distance from the top of the content to the top of the section
-        Vector3 sectionTop = content.InverseTransformPoint(boostersSection.TransformPoint(new Vector3(0f, boostersSection.rect.yMax, 0f)));
+        Vector3 sectionTop = content.InverseTransformPoint(section.TransformPoint(new Vector3(0f, section.rect.yMax, 0f)));
         float fromTop = content.rect.yMax - sectionTop.y;
         scroll.verticalNormalizedPosition = Mathf.Clamp01(1f - fromTop / scrollable);
     }
@@ -67,11 +116,44 @@ public class ShopView : MonoBehaviour
     {
         ShopService shop = Shop;
 
+        foreach (ShopItemView view in _coinItems)
+        {
+            if (view != null) Destroy(view.gameObject);
+        }
+        _coinItems.Clear();
         foreach ((ShopItemView view, BoosterOffer _) in _offerItems)
         {
             if (view != null) Destroy(view.gameObject);
         }
         _offerItems.Clear();
+
+        _shownIap = shop.IapAvailable;
+        bool noAdsShown = false;
+
+        if (_shownIap && itemPrefab != null && coinsGrid != null)
+        {
+            int packIndex = 0;
+            foreach (IapProduct product in shop.VisibleIapProducts)
+            {
+                IapProduct captured = product;
+                string price = shop.PriceOf(product).Text;
+
+                if (product.Kind == IapProductKind.NoAds)
+                {
+                    if (noAdsItem == null) continue;
+                    noAdsItem.ShowNoAds(price, () => BuyIap(captured));
+                    noAdsShown = true;
+                    continue;
+                }
+
+                ShopItemView view = Instantiate(itemPrefab, coinsGrid);
+                view.ShowCoins(shop.CoinsOf(product), price, PackIcon(packIndex++), () => BuyIap(captured));
+                _coinItems.Add(view);
+            }
+        }
+
+        if (noAdsSection != null) noAdsSection.SetActive(noAdsShown);
+        if (coinsSection != null) coinsSection.gameObject.SetActive(_coinItems.Count > 0);
 
         if (itemPrefab != null && boostersGrid != null)
         {
@@ -79,12 +161,42 @@ public class ShopView : MonoBehaviour
             {
                 ShopItemView view = Instantiate(itemPrefab, boostersGrid);
                 BoosterType type = offer.Type;
-                view.ShowOffer(offer, shop.SavingPercent(offer), BoosterIcon(type), () => BuyOffer(type));
+                view.ShowOffer(offer, shop.SavingPercent(offer), BoosterIcon(type), () => BuyOffer(type), FocusCoins);
                 _offerItems.Add((view, offer));
             }
         }
 
         RefreshInteractable();
+    }
+
+    private void BuyIap(IapProduct product)
+    {
+        HideStatus();
+        Shop.Buy(product, outcome =>
+        {
+            if (this == null) return;   // closed while Google's dialog was open
+
+            switch (outcome)
+            {
+                case PurchaseOutcome.Delivered:
+                    ShowStatus(thanksText);
+                    if (product.Kind == IapProductKind.Coins) PlayCoinsGain();
+                    break;
+                case PurchaseOutcome.PendingPayment: ShowStatus(pendingText); break;
+                case PurchaseOutcome.Cancelled: break;
+                default: ShowStatus(failedText); break;
+            }
+
+            Rebuild();
+        });
+        RefreshInteractable();
+    }
+
+    // In a level the gameplay audio already plays it when the coins go up
+    private static void PlayCoinsGain()
+    {
+        if (FindFirstObjectByType<GameplayAudio>() == null && AudioManager.Instance != null)
+            AudioManager.Instance.PlaySfx(SfxId.CoinsGain);
     }
 
     private void BuyOffer(BoosterType type)
@@ -95,18 +207,47 @@ public class ShopView : MonoBehaviour
 
     private void HandleCoinsChanged(int balance) => RefreshInteractable();
 
+    // While Google's dialog is open nothing else can be bought
     private void RefreshInteractable()
     {
         ShopService shop = Shop;
+        bool buying = shop.IsBuying;
+
+        if (noAdsItem != null) noAdsItem.SetInteractable(!buying);
+        foreach (ShopItemView view in _coinItems)
+        {
+            if (view != null) view.SetInteractable(!buying);
+        }
+
         foreach ((ShopItemView view, BoosterOffer offer) in _offerItems)
         {
-            if (view != null) view.SetAffordable(shop.CanAfford(offer));
+            if (view == null) continue;
+            view.SetInteractable(!buying);
+            view.SetAffordable(shop.CanAfford(offer));
         }
+    }
+
+    private Sprite PackIcon(int index)
+    {
+        if (coinPackIcons == null || coinPackIcons.Length == 0) return null;
+        return coinPackIcons[Mathf.Clamp(index, 0, coinPackIcons.Length - 1)];
     }
 
     private Sprite BoosterIcon(BoosterType type)
     {
         int index = (int)type;
         return boosterIcons != null && index >= 0 && index < boosterIcons.Length ? boosterIcons[index] : null;
+    }
+
+    private void ShowStatus(LocalizedString text)
+    {
+        if (statusLabel == null || text == null || text.IsEmpty) return;
+        statusLabel.StringReference = text;
+        statusLabel.gameObject.SetActive(true);
+    }
+
+    private void HideStatus()
+    {
+        if (statusLabel != null) statusLabel.gameObject.SetActive(false);
     }
 }

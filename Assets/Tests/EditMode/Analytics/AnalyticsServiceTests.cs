@@ -51,6 +51,9 @@ public class FakeAnalyticsBackend : IAnalyticsBackend
         Events.Add($"resource:{flow}:{currency}:{amount}:{itemType}:{itemId}");
 
     public void Design(string eventId, float? value = null) => Events.Add($"design:{eventId}:{value}");
+
+    public void Business(string currency, int amountInCents, string itemType, string itemId, string cartType, string receipt, string signature) =>
+        Events.Add($"business:{currency}:{amountInCents}:{itemType}:{itemId}:{cartType}");
 }
 
 /// <summary>Analytics only with consent: start, stop sending, start again, and events dropped without a yes.</summary>

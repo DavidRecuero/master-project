@@ -263,6 +263,34 @@ MonoBehaviour:
     m_Key: shop.boosters
     m_Metadata:
       m_Items: []
+  - m_Id: 348100000000037
+    m_Key: shop.coins
+    m_Metadata:
+      m_Items: []
+  - m_Id: 348100000000039
+    m_Key: shop.no_ads
+    m_Metadata:
+      m_Items: []
+  - m_Id: 348100000000040
+    m_Key: shop.thanks
+    m_Metadata:
+      m_Items: []
+  - m_Id: 348100000000041
+    m_Key: shop.pending
+    m_Metadata:
+      m_Items: []
+  - m_Id: 348100000000042
+    m_Key: shop.failed
+    m_Metadata:
+      m_Items: []
+  - m_Id: 348100000000044
+    m_Key: shop.no_ads_header
+    m_Metadata:
+      m_Items: []
+  - m_Id: 348100000000045
+    m_Key: shop.no_ads_desc
+    m_Metadata:
+      m_Items: []
   m_Metadata:
     m_Items: []
   m_KeyGenerator:

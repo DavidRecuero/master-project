@@ -32,6 +32,12 @@ public interface IAdsService
     /// </summary>
     void TryShowInterstitial(int level, string placement, Action onDone);
 
+    /// <summary>The player bought "Remove ads": no banner (and no space for it) and no interstitials, for good.</summary>
+    bool AdsRemoved { get; }
+
+    /// <summary>Turns ads off for good (purchase or restore). GameEvents.OnNoAdsOwned also calls it.</summary>
+    void RemoveAds();
+
     /// <summary>Settings > Privacy shows its "Ad privacy options" button.</summary>
     bool PrivacyOptionsAvailable { get; }
 

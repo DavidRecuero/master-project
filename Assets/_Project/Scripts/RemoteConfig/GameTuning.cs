@@ -59,12 +59,20 @@ public static class GameTuning
     }
 
     /// <summary>
-    /// The shop of this session: units and coin price of each booster offer. Out-of-range numbers keep the local
-    /// value, as everywhere else.
+    /// The shop of this session: the real-money switch, the coins of each pack and the booster offers.
+    /// Out-of-range numbers keep the local value, as everywhere else.
     /// </summary>
     public static ShopRules Shop(RemoteValues remote, ShopRules local)
     {
+        RemoteValues values = remote ?? RemoteValues.Empty;
         local ??= ShopRules.Default;
+
+        var coins = new System.Collections.Generic.Dictionary<string, int>();
+        foreach (IapProduct product in ShopCatalog.Products)
+        {
+            if (product.Kind != IapProductKind.Coins) continue;
+            coins[product.Id] = Ranged(remote, RemoteKeys.IapCoins(product.Id), local.CoinsFor(product), 1, 1000000);
+        }
 
         var offers = new System.Collections.Generic.List<BoosterOffer>();
         foreach (BoosterOffer offer in local.BoosterOffers)
@@ -74,7 +82,7 @@ public static class GameTuning
                 Ranged(remote, RemoteKeys.BoosterOfferPrice(offer.Type), offer.Price, 0, 1000000)));
         }
 
-        return new ShopRules(offers);
+        return new ShopRules(values.GetBool(RemoteKeys.IapEnabled, local.IapEnabled), coins, offers);
     }
 
     // ---------- Helpers ----------

@@ -60,6 +60,7 @@ MonoBehaviour:
   - Booster
   - Life
   - Shop
+  - IAP
   ResourceCurrencies:
   - Coins
   LastCreatedGamePlatform: 0

@@ -20,6 +20,9 @@ public class RecordingAnalyticsService : IAnalyticsService
 
     public void Design(string eventId, float? value = null) =>
         Calls.Add(value.HasValue ? $"design:{eventId}:{value.Value}" : $"design:{eventId}");
+
+    public void Business(string currency, int amountInCents, string itemType, string itemId, string cartType, string receipt, string signature) =>
+        Calls.Add($"business:{currency}:{amountInCents}:{itemType}:{itemId}:{cartType}");
 }
 
 /// <summary>The measuring plan: which game event becomes which analytics event.</summary>

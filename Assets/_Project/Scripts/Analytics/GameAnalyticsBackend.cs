@@ -91,6 +91,19 @@ public sealed class GameAnalyticsBackend : IAnalyticsBackend
         GameAnalytics.NewResourceEvent(gaFlow, currency, amount, itemType, itemId);
     }
 
+    public void Business(string currency, int amountInCents, string itemType, string itemId, string cartType, string receipt, string signature)
+    {
+#if UNITY_ANDROID && !UNITY_EDITOR
+        // With Google's data and signature GameAnalytics checks the purchase is real before counting the revenue
+        if (!string.IsNullOrEmpty(receipt) && !string.IsNullOrEmpty(signature))
+        {
+            GameAnalytics.NewBusinessEventGooglePlay(currency, amountInCents, itemType, itemId, cartType, receipt, signature);
+            return;
+        }
+#endif
+        GameAnalytics.NewBusinessEvent(currency, amountInCents, itemType, itemId, cartType);
+    }
+
     public void Design(string eventId, float? value = null)
     {
         if (value.HasValue) GameAnalytics.NewDesignEvent(eventId, value.Value);

@@ -30,6 +30,9 @@ public static class RemoteKeys
     public const string AdsInterstitialCooldownSeconds = "ads_interstitial_cooldown_seconds";
     public const string AdsInterstitialLevelsBetween = "ads_interstitial_levels_between";
 
+    // Shop. Real-money products off unless the server says otherwise
+    public const string IapEnabled = "iap_enabled";
+
     // Segmentation: set by the Game Overrides, reported to analytics (see PlayerSegments)
     public const string Segment = "segment";
     public const string Experiment = "experiment";
@@ -41,10 +44,13 @@ public static class RemoteKeys
     /// <summary>Free uses a new player starts with, e.g. "booster_trayclearer_starter". Only new players get it.</summary>
     public static string BoosterStarter(BoosterType type) => $"booster_{Slug(type)}_starter";
 
-    /// <summary>Boosters in the coin offer of the shop, e.g. "shop_match_offer_units".</summary>
+    /// <summary>Coins a real-money pack gives, e.g. "iap_coins_200_coins".</summary>
+    public static string IapCoins(string productId) => $"iap_{productId}_coins";
+
+    /// <summary>Boosters in the coin offer, e.g. "shop_match_offer_units".</summary>
     public static string BoosterOfferUnits(BoosterType type) => $"shop_{Slug(type)}_offer_units";
 
-    /// <summary>Coin price of the booster offer of the shop, e.g. "shop_match_offer_price".</summary>
+    /// <summary>Coin price of the booster offer, e.g. "shop_match_offer_price".</summary>
     public static string BoosterOfferPrice(BoosterType type) => $"shop_{Slug(type)}_offer_price";
 
     private static string Slug(BoosterType type) => type.ToString().ToLowerInvariant();

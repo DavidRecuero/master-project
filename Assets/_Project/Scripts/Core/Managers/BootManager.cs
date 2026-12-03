@@ -215,7 +215,8 @@ public class BootManager : MonoBehaviour
         IEnumerator waitForAds = AdsStep();
         if (waitForAds != null) yield return waitForAds;
 
-        // Booster offers with the Remote Config prices, paid from the player's coins
+        // Booster offers and, if Remote Config turns them on, real-money products. The store connects in the
+        // background: the menu doesn't wait for Google Play
         ShopStep();
 
         Debug.Log("[BOOT] Everything ready, loading main menu...");
@@ -305,6 +306,9 @@ public class BootManager : MonoBehaviour
 
             _ads = AdsServices.CreateDefault(rules);
         }
+
+        // Bought "Remove ads": the SDK still starts (consent, privacy options), but no banner and no interstitials
+        if (UserDataManager.Instance != null && UserDataManager.Instance.NoAds) _ads.RemoveAds();
 
         AdsServices.Set(_ads);
         return WaitForAds(_ads);
@@ -473,7 +477,7 @@ public class BootManager : MonoBehaviour
             Debug.Log("[BOOT] Cloud unavailable. Using the data on this device; it will retry when the game comes back from the background.");
     }
 
-    /// <summary>The shop with the rules of Remote Config, over the player's save.</summary>
+    /// <summary>The shop with the rules of Remote Config, over the player's save (and Google Play if IAP is on).</summary>
     private void ShopStep()
     {
         if (ShopServices.IsSet) return;   // already set up (Boot reloaded)
@@ -496,7 +500,9 @@ public class BootManager : MonoBehaviour
             return 0;
         }
 
-        ShopServices.Set(new ShopService(rules, wallet, UnitPrice));
-        Debug.Log("[BOOT] Shop ready.");
+        ShopService shop = ShopServices.CreateDefault(rules, wallet, UnitPrice);
+        ShopServices.Set(shop);
+        shop.Purchases?.Initialize();
+        Debug.Log($"[BOOT] Shop ready (real-money products {(rules.IapEnabled ? "on" : "off")}).");
     }
 }

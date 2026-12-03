@@ -273,6 +273,34 @@ MonoBehaviour:
     m_Localized: Potenciadors
     m_Metadata:
       m_Items: []
+  - m_Id: 348100000000037
+    m_Localized: Monedes
+    m_Metadata:
+      m_Items: []
+  - m_Id: 348100000000039
+    m_Localized: Treure anuncis
+    m_Metadata:
+      m_Items: []
+  - m_Id: 348100000000040
+    m_Localized: 'Gràcies per la compra!'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 348100000000041
+    m_Localized: Pagament pendent. El rebràs quan Google Play el confirmi.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 348100000000042
+    m_Localized: 'No s''ha pogut completar la compra. Torna-ho a provar més tard.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 348100000000044
+    m_Localized: Sense anuncis
+    m_Metadata:
+      m_Items: []
+  - m_Id: 348100000000045
+    m_Localized: Sense bàners ni anuncis entre nivells
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds:

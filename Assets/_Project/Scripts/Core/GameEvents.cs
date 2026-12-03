@@ -44,6 +44,12 @@ public static class GameEvents
     public static event Action<string> OnInterstitialShown;
     /// <summary>Boosters bought with coins in the shop. Type, units given and coins paid.</summary>
     public static event Action<BoosterType, int, int> OnShopBoostersBought;
+    /// <summary>A real-money purchase was delivered: product, price and receipt (revenue analytics).</summary>
+    public static event Action<IapPurchaseInfo> OnIapPurchased;
+    /// <summary>A real-money purchase did not end in a delivery. Product ID and outcome.</summary>
+    public static event Action<string, PurchaseOutcome> OnIapNotPurchased;
+    /// <summary>The player owns "Remove ads" (bought now or restored). Ads stop for good.</summary>
+    public static event Action OnNoAdsOwned;
 
     public static void TriggerLevelCleared() => OnLevelCleared?.Invoke();
     public static void TriggerLevelFailed() => OnLevelFailed?.Invoke();
@@ -70,4 +76,7 @@ public static class GameEvents
     public static void TriggerReviewRequested() => OnReviewRequested?.Invoke();
     public static void TriggerInterstitialShown(string placement) => OnInterstitialShown?.Invoke(placement);
     public static void TriggerShopBoostersBought(BoosterType type, int units, int price) => OnShopBoostersBought?.Invoke(type, units, price);
+    public static void TriggerIapPurchased(IapPurchaseInfo info) => OnIapPurchased?.Invoke(info);
+    public static void TriggerIapNotPurchased(string productId, PurchaseOutcome outcome) => OnIapNotPurchased?.Invoke(productId, outcome);
+    public static void TriggerNoAdsOwned() => OnNoAdsOwned?.Invoke();
 }

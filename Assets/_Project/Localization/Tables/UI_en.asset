@@ -275,6 +275,34 @@ MonoBehaviour:
     m_Localized: Boosters
     m_Metadata:
       m_Items: []
+  - m_Id: 348100000000037
+    m_Localized: Coins
+    m_Metadata:
+      m_Items: []
+  - m_Id: 348100000000039
+    m_Localized: Remove ads
+    m_Metadata:
+      m_Items: []
+  - m_Id: 348100000000040
+    m_Localized: 'Thanks for your purchase!'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 348100000000041
+    m_Localized: 'Payment pending. You''ll get it as soon as Google Play confirms it.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 348100000000042
+    m_Localized: 'The purchase couldn''t be completed. Try again later.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 348100000000044
+    m_Localized: No ads
+    m_Metadata:
+      m_Items: []
+  - m_Id: 348100000000045
+    m_Localized: No banners and no ads between levels
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds:

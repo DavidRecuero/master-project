@@ -32,6 +32,7 @@ public sealed class AdsService : IAdsService, IDisposable
         _lastInterstitialUtc = _clock.UtcNow;
 
         GameEvents.OnReviewRequested += OnReviewRequested;
+        GameEvents.OnNoAdsOwned += RemoveAds;
     }
 
     public AdsRules Rules => _rules;
@@ -69,7 +70,18 @@ public sealed class AdsService : IAdsService, IDisposable
         ApplyBanner();
     }
 
-    public bool BannerActive => IsInitialized && _rules.BannerOn && _inGameplay && !_disposed;
+    public bool BannerActive => IsInitialized && _rules.BannerOn && _inGameplay && !AdsRemoved && !_disposed;
+
+    public bool AdsRemoved { get; private set; }
+
+    public void RemoveAds()
+    {
+        if (AdsRemoved) return;
+
+        AdsRemoved = true;
+        Debug.Log("[Ads] Removed for good (\"Remove ads\" owned).");
+        ApplyBanner();
+    }
 
     public float BannerReservedPixels => BannerActive ? Mathf.Max(0f, _backend.BannerHeightPixels) : 0f;
 
@@ -82,7 +94,7 @@ public sealed class AdsService : IAdsService, IDisposable
         _skipNext = false;
 
         double seconds = (_clock.UtcNow - _lastInterstitialUtc).TotalSeconds;
-        bool allowed = IsInitialized && InterstitialPolicy.ShouldShow(_rules, level, _levelEndsSinceLast, seconds, skip);
+        bool allowed = IsInitialized && !AdsRemoved && InterstitialPolicy.ShouldShow(_rules, level, _levelEndsSinceLast, seconds, skip);
 
         if (!allowed || !_backend.IsInterstitialReady)
         {
@@ -125,6 +137,7 @@ public sealed class AdsService : IAdsService, IDisposable
         if (_disposed) return;
         _disposed = true;
         GameEvents.OnReviewRequested -= OnReviewRequested;
+        GameEvents.OnNoAdsOwned -= RemoveAds;
         if (IsInitialized) _backend.HideBanner();
     }
 

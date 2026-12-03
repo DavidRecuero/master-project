@@ -137,4 +137,10 @@ public sealed class AnalyticsService : IAnalyticsService
         if (!IsActive || string.IsNullOrEmpty(eventId)) return;
         _backend.Design(eventId, value);
     }
+
+    public void Business(string currency, int amountInCents, string itemType, string itemId, string cartType, string receipt, string signature)
+    {
+        if (!IsActive || string.IsNullOrEmpty(currency) || amountInCents <= 0 || string.IsNullOrEmpty(itemId)) return;
+        _backend.Business(currency, amountInCents, itemType, itemId, cartType, receipt, signature);
+    }
 }

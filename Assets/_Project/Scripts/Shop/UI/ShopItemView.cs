@@ -6,7 +6,7 @@ using UnityEngine.UI;
 
 /// <summary>
 /// One product of the shop: an icon, what it gives and a buy button with the price. For a booster offer: icon on a
-/// blue frame, "x10", coin price and the "-33%" badge. Dumb view: ShopView fills it and decides what the button
+/// blue frame, "x10", coin price and the "-33%" badge. For a coin pack: the pack, the coins and the store price. Dumb view: ShopView fills it and decides what the button
 /// does. Without enough coins the button looks grey but can still be tapped: it doesn't buy, it plays the error
 /// sound, vibrates and wiggles, so the player knows why. The press itself (pressed sprite + content sinking) is
 /// the Button's sprite swap and PressSink, like every other button of the game.
@@ -16,6 +16,9 @@ public class ShopItemView : MonoBehaviour
     [SerializeField] private Image icon;
     [Tooltip("Blue frame behind the icon, only for boosters")]
     [SerializeField] private GameObject iconFrame;
+    [Tooltip("Icon size on the blue frame (boosters) and without it (coin packs)")]
+    [SerializeField] private Vector2 framedIconSize = new Vector2(96f, 96f);
+    [SerializeField] private Vector2 bareIconSize = new Vector2(150f, 150f);
     [Tooltip("\"x10\" for boosters")]
     [SerializeField] private TextMeshProUGUI amountLabel;
     [SerializeField] private Button buyButton;
@@ -39,6 +42,7 @@ public class ShopItemView : MonoBehaviour
     private Action _onBuy;
     private Action _onDenied;
     private bool _affordable = true;
+    private bool _paidWithCoins;
     private Coroutine _wiggle;
 
     private void Awake()
@@ -64,6 +68,31 @@ public class ShopItemView : MonoBehaviour
         Fill(sprite, true, $"x{offer.Units}", offer.Price.ToString("N0"), true, savingPercent, onBuy);
     }
 
+    /// <summary>A real-money coin pack: the coins it gives and the store's price.</summary>
+    public void ShowCoins(int coins, string price, Sprite sprite, Action onBuy)
+    {
+        _onDenied = null;
+        Fill(sprite, false, coins.ToString("N0"), price, false, 0, onBuy);
+        SetAffordable(true);
+    }
+
+    /// <summary>The "Remove ads" row: its icon and texts are in the row itself, only the price changes.</summary>
+    public void ShowNoAds(string price, Action onBuy)
+    {
+        _onBuy = onBuy;
+        _onDenied = null;
+        _paidWithCoins = false;
+        if (priceLabel != null) priceLabel.text = price ?? "";
+        if (priceCoin != null) priceCoin.SetActive(false);
+        SetAffordable(true);
+    }
+
+    /// <summary>Off while a Google Play purchase is open, so nothing else can be bought meanwhile.</summary>
+    public void SetInteractable(bool interactable)
+    {
+        if (buyButton != null) buyButton.interactable = interactable;
+    }
+
     /// <summary>Grey button when the player can't pay it. It stays tappable (error feedback).</summary>
     public void SetAffordable(bool affordable)
     {
@@ -86,12 +115,14 @@ public class ShopItemView : MonoBehaviour
     private void Fill(Sprite sprite, bool framed, string amount, string price, bool paidWithCoins, int savingPercent,
                       Action onBuy)
     {
+        _paidWithCoins = paidWithCoins;
         _onBuy = onBuy;
 
         if (icon != null)
         {
             icon.sprite = sprite;
             icon.enabled = sprite != null;
+            icon.rectTransform.sizeDelta = framed ? framedIconSize : bareIconSize;
         }
 
         if (iconFrame != null) iconFrame.SetActive(framed);
@@ -115,7 +146,7 @@ public class ShopItemView : MonoBehaviour
         {
             Feedback(SfxId.ButtonClick, HapticType.Selection);
             // In a level the gameplay audio already plays it when the coins go down
-            if (FindFirstObjectByType<GameplayAudio>() == null && AudioManager.Instance != null)
+            if (_paidWithCoins && FindFirstObjectByType<GameplayAudio>() == null && AudioManager.Instance != null)
                 AudioManager.Instance.PlaySfx(SfxId.CoinsSpend);
             _onBuy?.Invoke();
             return;

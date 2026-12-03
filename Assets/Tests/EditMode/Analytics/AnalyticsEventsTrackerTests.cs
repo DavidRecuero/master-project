@@ -182,6 +182,14 @@ public class AnalyticsEventsTrackerTests
         CollectionAssert.AreEqual(new[] { $"resource:Sink:Coins:{price}:Life:{itemId}" }, _analytics.Calls);
     }
 
+    [Test]
+    public void ShopBoosterOffer_IsACoinSink()
+    {
+        GameEvents.TriggerShopBoostersBought(BoosterType.Match, 10, 100);
+
+        CollectionAssert.AreEqual(new[] { "resource:Sink:Coins:100:Shop:MatchPack" }, _analytics.Calls);
+    }
+
     // ---------- Design ----------
 
     [Test]

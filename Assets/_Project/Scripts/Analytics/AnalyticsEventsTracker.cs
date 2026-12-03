@@ -9,7 +9,8 @@ using UnityEngine;
 /// The measuring plan:
 ///   Progression  Start / Complete / Fail "Level_012" (abandoning counts as Fail, plus the design event
 ///                Level:Abandoned with the level as value). Levels forced with Tools > Level Loader are not sent.
-///   Resources    Coins only. Source: Reward/LevelWin. Sink: Booster/Match|Shuffle|TrayClearer, Life/Single|Refill.
+///   Resources    Coins only. Source: Reward/LevelWin. Sink: Booster/Match|Shuffle|TrayClearer, Life/Single|Refill,
+///                Shop/{Type}Pack (booster offers of the shop).
 ///                The currency and item types are declared in Resources/GameAnalytics/Settings (Events tab):
 ///                GameAnalytics rejects resource events that are not declared there.
 ///   Design       Booster:Used:{Type}:Free|Coins, Booster:Denied:{Type}, Lives:OutOfLives,
@@ -24,6 +25,7 @@ public sealed class AnalyticsEventsTracker
     public const string ItemReward = "Reward";
     public const string ItemBooster = "Booster";
     public const string ItemLife = "Life";
+    public const string ItemShop = "Shop";
 
     private static AnalyticsEventsTracker _shared;
 
@@ -73,6 +75,7 @@ public sealed class AnalyticsEventsTracker
         GameEvents.OnBoosterUsed += OnBoosterUsed;
         GameEvents.OnBoosterDenied += OnBoosterDenied;
         GameEvents.OnLivesBought += OnLivesBought;
+        GameEvents.OnShopBoostersBought += OnShopBoostersBought;
         GameEvents.OnOutOfLives += OnOutOfLives;
         GameEvents.OnInterstitialShown += OnInterstitialShown;
     }
@@ -91,6 +94,7 @@ public sealed class AnalyticsEventsTracker
         GameEvents.OnBoosterUsed -= OnBoosterUsed;
         GameEvents.OnBoosterDenied -= OnBoosterDenied;
         GameEvents.OnLivesBought -= OnLivesBought;
+        GameEvents.OnShopBoostersBought -= OnShopBoostersBought;
         GameEvents.OnOutOfLives -= OnOutOfLives;
         GameEvents.OnInterstitialShown -= OnInterstitialShown;
     }
@@ -135,6 +139,9 @@ public sealed class AnalyticsEventsTracker
 
     private void OnLivesBought(int lives, int price) =>
         _analytics.Resource(AnalyticsResourceFlow.Sink, Currency, price, ItemLife, lives == 1 ? "Single" : "Refill");
+
+    private void OnShopBoostersBought(BoosterType type, int units, int price) =>
+        _analytics.Resource(AnalyticsResourceFlow.Sink, Currency, price, ItemShop, $"{type}Pack");
 
     // ---------- Design ----------
 

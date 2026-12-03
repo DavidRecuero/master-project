@@ -259,6 +259,10 @@ MonoBehaviour:
     m_Key: shop.title
     m_Metadata:
       m_Items: []
+  - m_Id: 348100000000038
+    m_Key: shop.boosters
+    m_Metadata:
+      m_Items: []
   m_Metadata:
     m_Items: []
   m_KeyGenerator:

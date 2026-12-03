@@ -215,8 +215,8 @@ public class BootManager : MonoBehaviour
         IEnumerator waitForAds = AdsStep();
         if (waitForAds != null) yield return waitForAds;
 
-        // Coins pill, "Get coins" and boosters without coins open the shop from now on
-        ShopRouter.Install();
+        // Booster offers with the Remote Config prices, paid from the player's coins
+        ShopStep();
 
         Debug.Log("[BOOT] Everything ready, loading main menu...");
 
@@ -471,5 +471,32 @@ public class BootManager : MonoBehaviour
             Debug.Log($"[BOOT] Cloud ready (PlayerId: {_backendAuth.PlayerId})");
         else
             Debug.Log("[BOOT] Cloud unavailable. Using the data on this device; it will retry when the game comes back from the background.");
+    }
+
+    /// <summary>The shop with the rules of Remote Config, over the player's save.</summary>
+    private void ShopStep()
+    {
+        if (ShopServices.IsSet) return;   // already set up (Boot reloaded)
+
+        RemoteValues values = RemoteConfigServices.Current.Values;
+        ShopRules rules = GameTuning.Shop(values, ShopRules.Default);
+
+        // Unity's != : a destroyed UserDataManager must count as missing
+        IShopWallet wallet = UserDataManager.Instance != null ? UserDataManager.Instance : null;
+
+        // Price of one booster, the same BoosterManager charges, for the "-33%" badge
+        BoosterDefinition[] definitions = Resources.LoadAll<BoosterDefinition>("Boosters");
+        int UnitPrice(BoosterType type)
+        {
+            foreach (BoosterDefinition definition in definitions)
+            {
+                if (definition != null && definition.type == type)
+                    return GameTuning.BoosterPrice(RemoteConfigServices.Current.Values, type, definition.coinPrice);
+            }
+            return 0;
+        }
+
+        ShopServices.Set(new ShopService(rules, wallet, UnitPrice));
+        Debug.Log("[BOOT] Shop ready.");
     }
 }

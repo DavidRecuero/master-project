@@ -1,7 +1,7 @@
 using System;
 using UnityEngine;
 
-public class UserDataManager : MonoBehaviour, IUserDataProvider, IBoosterInventory, IProfileRepository
+public class UserDataManager : MonoBehaviour, IUserDataProvider, IBoosterInventory, IProfileRepository, IShopWallet
 {
     public static UserDataManager Instance { get; private set; }
 
@@ -168,6 +168,20 @@ public class UserDataManager : MonoBehaviour, IUserDataProvider, IBoosterInvento
         if (Profile == null || Profile.Coins < amount) return false;
 
         Profile.Coins -= amount;
+        Save();
+        GameEvents.TriggerCoinsChanged(Profile.Coins);
+        return true;
+    }
+
+    // --- IShopWallet (shop purchases) ---
+
+    public bool TryBuyBoosters(BoosterType type, int units, int price)
+    {
+        if (Profile == null || units <= 0 || price < 0 || Profile.Coins < price) return false;
+
+        // One save for the coins and the boosters: they can never get out of step
+        Profile.Coins -= price;
+        Profile.SetBoosterCount(type, GetCount(type) + units);
         Save();
         GameEvents.TriggerCoinsChanged(Profile.Coins);
         return true;

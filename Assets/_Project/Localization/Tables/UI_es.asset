@@ -269,6 +269,10 @@ MonoBehaviour:
     m_Localized: Tienda
     m_Metadata:
       m_Items: []
+  - m_Id: 348100000000038
+    m_Localized: Potenciadores
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds:

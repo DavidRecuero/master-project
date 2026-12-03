@@ -58,6 +58,25 @@ public static class GameTuning
             Ranged(remote, RemoteKeys.AdsInterstitialLevelsBetween, local.InterstitialLevelsBetween, 1, 100));
     }
 
+    /// <summary>
+    /// The shop of this session: units and coin price of each booster offer. Out-of-range numbers keep the local
+    /// value, as everywhere else.
+    /// </summary>
+    public static ShopRules Shop(RemoteValues remote, ShopRules local)
+    {
+        local ??= ShopRules.Default;
+
+        var offers = new System.Collections.Generic.List<BoosterOffer>();
+        foreach (BoosterOffer offer in local.BoosterOffers)
+        {
+            offers.Add(new BoosterOffer(offer.Type,
+                Ranged(remote, RemoteKeys.BoosterOfferUnits(offer.Type), offer.Units, 1, 1000),
+                Ranged(remote, RemoteKeys.BoosterOfferPrice(offer.Type), offer.Price, 0, 1000000)));
+        }
+
+        return new ShopRules(offers);
+    }
+
     // ---------- Helpers ----------
 
     private static int Ranged(RemoteValues remote, string key, int local, int min, int max) =>

@@ -37,6 +37,8 @@ public class BoosterBarController : MonoBehaviour
         GameEvents.OnTrayChanged += HandleStateChanged;
         GameEvents.OnBoardChanged += HandleStateChanged;
         GameEvents.OnBoosterUsed += HandleBoosterUsed;
+        GameEvents.OnShopBoostersBought += HandleShopBoostersBought;
+        GameEvents.OnCoinsChanged += HandleCoinsChanged;
     }
 
     private void OnDisable()
@@ -44,6 +46,8 @@ public class BoosterBarController : MonoBehaviour
         GameEvents.OnTrayChanged -= HandleStateChanged;
         GameEvents.OnBoardChanged -= HandleStateChanged;
         GameEvents.OnBoosterUsed -= HandleBoosterUsed;
+        GameEvents.OnShopBoostersBought -= HandleShopBoostersBought;
+        GameEvents.OnCoinsChanged -= HandleCoinsChanged;
     }
 
     private void Start()
@@ -53,6 +57,9 @@ public class BoosterBarController : MonoBehaviour
 
     private void HandleStateChanged() => RefreshAll();
     private void HandleBoosterUsed(BoosterType _) => RefreshAll();
+    // Bought in the shop popup during the level: the counts and the "can pay" state change at once
+    private void HandleShopBoostersBought(BoosterType type, int units, int price) => RefreshAll();
+    private void HandleCoinsChanged(int balance) => RefreshAll();
 
     private void RefreshAll()
     {

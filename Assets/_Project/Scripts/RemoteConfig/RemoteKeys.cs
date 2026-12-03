@@ -41,5 +41,11 @@ public static class RemoteKeys
     /// <summary>Free uses a new player starts with, e.g. "booster_trayclearer_starter". Only new players get it.</summary>
     public static string BoosterStarter(BoosterType type) => $"booster_{Slug(type)}_starter";
 
+    /// <summary>Boosters in the coin offer of the shop, e.g. "shop_match_offer_units".</summary>
+    public static string BoosterOfferUnits(BoosterType type) => $"shop_{Slug(type)}_offer_units";
+
+    /// <summary>Coin price of the booster offer of the shop, e.g. "shop_match_offer_price".</summary>
+    public static string BoosterOfferPrice(BoosterType type) => $"shop_{Slug(type)}_offer_price";
+
     private static string Slug(BoosterType type) => type.ToString().ToLowerInvariant();
 }

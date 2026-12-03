@@ -42,6 +42,8 @@ public static class GameEvents
     public static event Action OnReviewRequested;
     /// <summary>An interstitial was shown and closed. The string is its placement (AdPlacements).</summary>
     public static event Action<string> OnInterstitialShown;
+    /// <summary>Boosters bought with coins in the shop. Type, units given and coins paid.</summary>
+    public static event Action<BoosterType, int, int> OnShopBoostersBought;
 
     public static void TriggerLevelCleared() => OnLevelCleared?.Invoke();
     public static void TriggerLevelFailed() => OnLevelFailed?.Invoke();
@@ -67,4 +69,5 @@ public static class GameEvents
     public static void TriggerOutOfLives() => OnOutOfLives?.Invoke();
     public static void TriggerReviewRequested() => OnReviewRequested?.Invoke();
     public static void TriggerInterstitialShown(string placement) => OnInterstitialShown?.Invoke(placement);
+    public static void TriggerShopBoostersBought(BoosterType type, int units, int price) => OnShopBoostersBought?.Invoke(type, units, price);
 }

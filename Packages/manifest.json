@@ -1,8 +1,5 @@
 {
   "dependencies": {
-    "com.applovin.mediation.adapters.google.android": "25050000.0.0",
-    "com.applovin.mediation.adapters.google.ios": "13130000.0.0",
-    "com.applovin.mediation.ads": "8.7.1",
     "com.gameanalytics.sdk": "8.3.1",
     "com.google.external-dependency-manager": "https://github.com/googlesamples/unity-jar-resolver.git?path=upm",
     "com.google.play.games": "https://github.com/AlexZonov/play-games-plugin-for-unity.git?path=/Assets/Public/GooglePlayGames/com.google.play.games#v2.3.0-no-auto-init",
@@ -77,15 +74,6 @@
         "com.google.play.core",
         "com.google.play.review",
         "com.google.external-dependency-manager"
-      ]
-    },
-    {
-      "name": "AppLovin MAX Unity",
-      "url": "https://unity.packages.applovin.com/",
-      "scopes": [
-        "com.applovin.mediation.ads",
-        "com.applovin.mediation.adapters",
-        "com.applovin.mediation.dsp"
       ]
     }
   ]

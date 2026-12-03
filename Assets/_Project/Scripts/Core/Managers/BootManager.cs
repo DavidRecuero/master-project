@@ -38,7 +38,7 @@ public class BootManager : MonoBehaviour
     [Tooltip("Off: analytics never start, whatever the player answered. Kill switch for a broken analytics SDK.")]
     [SerializeField] private bool analyticsEnabled = true;
 
-    [Header("Ads (AppLovin MAX)")]
+    [Header("Ads")]
     [Tooltip("Off: the ads SDK never starts, whatever Remote Config says. Kill switch for a broken ads SDK.")]
     [SerializeField] private bool adsEnabled = true;
     [Tooltip("Longest wait (seconds) for the ads SDK before loading the menu. The first time in the EEA/UK it shows " +
@@ -116,7 +116,7 @@ public class BootManager : MonoBehaviour
         analyticsEnabled = enabled;
     }
 
-    /// <summary>Optional injection of the ads service (tests). Without it, AppLovin MAX with the rules of Remote Config.</summary>
+    /// <summary>Optional injection of the ads service (tests). Without it, the default ads SDK with the rules of Remote Config.</summary>
     public void InitializeAds(IAdsService ads, bool enabled = true, float? timeout = null)
     {
         _ads = ads;

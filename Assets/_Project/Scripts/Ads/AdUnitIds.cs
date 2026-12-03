@@ -2,10 +2,9 @@ using System;
 using UnityEngine;
 
 /// <summary>
-/// The MAX ad unit IDs of the game (MAX dashboard > Mediation > Ad Units). Resources/Ads/AdUnitIds.asset is
-/// versioned EMPTY: the IDs are written into it only while an Android build runs (AppLovinKeysBuildStep) and
-/// emptied again after, like the GameAnalytics keys. In the editor they are read from the local keys file, so
-/// MAX's placeholder ads also work when playing in the editor.
+/// The banner and interstitial ad unit IDs of the game. Resources/Ads/AdUnitIds.asset is versioned EMPTY: the IDs
+/// are written into it only while an Android build runs and emptied again after, like the GameAnalytics keys
+/// (the build step comes back with the AdMob SDK). In the editor they are read from the local keys file.
 /// </summary>
 [CreateAssetMenu(fileName = "AdUnitIds", menuName = "Pipe Mess/Ads/Ad Unit IDs")]
 public class AdUnitIds : ScriptableObject

@@ -1,8 +1,8 @@
 using System;
 
 /// <summary>
-/// The ads SDK behind the game (AppLovin MAX today). Only AdsService talks to it: the game never calls the SDK
-/// directly, so changing SDK (AdMob, LevelPlay) means writing one new backend.
+/// The ads SDK behind the game. Only AdsService talks to it: the game never calls the SDK directly, so changing
+/// SDK means writing one new backend.
 /// </summary>
 public interface IAdsBackend
 {

@@ -1,5 +1,5 @@
 /// <summary>
-/// Where an ad shows. Sent to MAX (placement, dashboard reports) and to analytics (Ads:Interstitial:Shown:{placement}).
+/// Where an ad shows. Sent to the ads SDK (placement, dashboard reports) and to analytics (Ads:Interstitial:Shown:{placement}).
 /// Only letters: GameAnalytics refuses some symbols in design events.
 /// </summary>
 public static class AdPlacements

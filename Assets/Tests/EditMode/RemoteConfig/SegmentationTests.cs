@@ -24,6 +24,8 @@ public class SegmentationTests
             CreatedAtTicks = Now.AddDays(-5).AddHours(-3).Ticks,
             LastSessionTicks = Now.AddDays(-8).Ticks,
             DaysPlayed = 4,
+            NoAds = true,
+            DeliveredPurchases = new System.Collections.Generic.List<string> { "tx-1", "tx-2" },
         };
 
         PlayerAttributes attributes = PlayerAttributes.From(profile, Now, DesignedLevels);
@@ -35,6 +37,19 @@ public class SegmentationTests
         Assert.AreEqual(5, attributes.daysSinceInstall, "Whole days");
         Assert.AreEqual(8, attributes.daysSinceLastPlay);
         Assert.AreEqual(4, attributes.daysPlayed);
+        Assert.AreEqual(2, attributes.purchases);
+        Assert.IsTrue(attributes.noAds);
+    }
+
+    [Test]
+    public void Attributes_NeverPaid_NoPurchases()
+    {
+        var profile = new UserProfile { CurrentLevel = 3, DeliveredPurchases = null };
+
+        PlayerAttributes attributes = PlayerAttributes.From(profile, Now, DesignedLevels);
+
+        Assert.AreEqual(0, attributes.purchases);
+        Assert.IsFalse(attributes.noAds);
     }
 
     [TestCase(38, false)]
@@ -63,6 +78,8 @@ public class SegmentationTests
         Assert.AreEqual(0, attributes.daysSinceInstall);
         Assert.AreEqual(0, attributes.daysSinceLastPlay);
         Assert.AreEqual(0, attributes.failStreak);
+        Assert.AreEqual(0, attributes.purchases);
+        Assert.IsFalse(attributes.noAds);
     }
 
     [Test]
@@ -143,6 +160,14 @@ public class SegmentationTests
         Assert.AreEqual(PlayerSegments.Returning, PlayerSegments.Segment(remote));
         Assert.AreEqual(PlayerSegments.VariantB, PlayerSegments.Experiment(remote));
         Assert.AreEqual(PlayerSegments.Early, PlayerSegments.Lifecycle(remote));
+    }
+
+    [Test]
+    public void Payer_IsAKnownSegment()
+    {
+        RemoteValues remote = RemoteTestValues.Of(RemoteKeys.Segment, "payer");
+
+        Assert.AreEqual(PlayerSegments.Payer, PlayerSegments.Segment(remote));
     }
 
     [Test]

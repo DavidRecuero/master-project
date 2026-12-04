@@ -39,6 +39,7 @@ MonoBehaviour:
   UseManualSessionHandling: 1
   CustomDimensions01:
   - default
+  - payer
   - stuck
   - returning
   - new

@@ -15,6 +15,8 @@ public static class PlayerSegments
 {
     // Segments (custom dimension 01), from the highest override priority to the lowest
     public const string Default = "default";
+    /// <summary>Paid with real money (user.purchases > 0 || user.noAds).</summary>
+    public const string Payer = "payer";
     public const string Stuck = "stuck";
     public const string Returning = "returning";
     public const string New = "new";
@@ -34,7 +36,7 @@ public static class PlayerSegments
     public const string Early = "early";
     public const string Mature = "mature";
 
-    public static readonly string[] Segments = { Default, Stuck, Returning, New, Loop, Veteran, Active, Other };
+    public static readonly string[] Segments = { Default, Payer, Stuck, Returning, New, Loop, Veteran, Active, Other };
     public static readonly string[] Variants = { NoExperiment, VariantA, VariantB, VariantC };
     public static readonly string[] Lifecycles = { NoLifecycle, Early, Mature };
 

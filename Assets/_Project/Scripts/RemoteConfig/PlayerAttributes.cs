@@ -35,6 +35,16 @@ public struct PlayerAttributes
     /// <summary>Coin balance.</summary>
     public int coins;
 
+    /// <summary>
+    /// Real-money purchases delivered to this account (the last 100 at most). 0 = never paid with real money.
+    /// Payers on the dashboard: "user.purchases > 0 || user.noAds" ("Remove ads" restored on a new device comes
+    /// without a purchase here).
+    /// </summary>
+    public int purchases;
+
+    /// <summary>Owns "Remove ads": never sees ads, so the ad overrides make no difference for this player.</summary>
+    public bool noAds;
+
     /// <summary>No profile (tests, game not started from the Boot): a new player.</summary>
     public static PlayerAttributes NewPlayer => new PlayerAttributes { level = 1 };
 
@@ -53,6 +63,8 @@ public struct PlayerAttributes
             daysPlayed = Math.Max(0, profile.DaysPlayed),
             failStreak = Math.Max(0, profile.FailStreak),
             coins = Math.Max(0, profile.Coins),
+            purchases = profile.DeliveredPurchases?.Count ?? 0,
+            noAds = profile.NoAds,
         };
     }
 
@@ -65,5 +77,5 @@ public struct PlayerAttributes
 
     public override string ToString() =>
         $"level {level}{(inLoop ? " (loop)" : "")}, day {daysSinceInstall}, {daysSinceLastPlay} days since last play, " +
-        $"{daysPlayed} days played, fail streak {failStreak}, coins {coins}";
+        $"{daysPlayed} days played, fail streak {failStreak}, coins {coins}, purchases {purchases}{(noAds ? ", no ads" : "")}";
 }

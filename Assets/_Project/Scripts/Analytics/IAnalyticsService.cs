@@ -27,6 +27,7 @@ public interface IAnalyticsService
     void Resource(AnalyticsResourceFlow flow, string currency, float amount, string itemType, string itemId);
     void Design(string eventId, float? value = null);
     void Business(string currency, int amountInCents, string itemType, string itemId, string cartType, string receipt, string signature);
+    void Ad(AdKind kind, AdActivity activity, string adSdk, string placement);
 
     /// <summary>
     /// The player's groups (Remote Config: segment, A/B variant, lifecycle), so the events can be compared by group.

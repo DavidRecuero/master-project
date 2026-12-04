@@ -108,6 +108,7 @@ public class BootFakeAnalytics : IAnalyticsService
     public void Resource(AnalyticsResourceFlow flow, string currency, float amount, string itemType, string itemId) { }
     public void Design(string eventId, float? value = null) { }
     public void Business(string currency, int amountInCents, string itemType, string itemId, string cartType, string receipt, string signature) { }
+    public void Ad(AdKind kind, AdActivity activity, string adSdk, string placement) { }
 
     public string Segment, Experiment, Lifecycle;
     public void SetSegment(string segment, string experiment, string lifecycle)

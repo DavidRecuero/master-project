@@ -103,8 +103,11 @@ public class BootManagerTests
         Assert.AreEqual(-1, fakeSceneLoader.LoadedSceneIndex, "The menu would open with untranslated labels");
 
         localization.Complete();
-        yield return null;
-        yield return null;
+
+        // After the tables the boot still starts analytics, ads and the shop. With the development Remote Config
+        // cached from a previous Play (ads and IAP on), those take a few frames: wait for the menu, with a limit
+        float limit = Time.realtimeSinceStartup + 5f;
+        yield return new WaitUntil(() => fakeSceneLoader.LoadedSceneIndex == 1 || Time.realtimeSinceStartup >= limit);
 
         Assert.AreEqual(1, fakeSceneLoader.LoadedSceneIndex);
 

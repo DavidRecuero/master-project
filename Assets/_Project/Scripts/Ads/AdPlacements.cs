@@ -1,6 +1,6 @@
 /// <summary>
-/// Where an ad shows. Sent to the ads SDK (placement, dashboard reports) and to analytics (Ads:Interstitial:Shown:{placement}).
-/// Only letters: GameAnalytics refuses some symbols in design events.
+/// Where an ad shows. Sent to the ads SDK (placement, dashboard reports) and to analytics (ad events).
+/// Only letters: GameAnalytics refuses some symbols.
 /// </summary>
 public static class AdPlacements
 {
@@ -8,4 +8,6 @@ public static class AdPlacements
     public const string LevelWin = "LevelWin";
     /// <summary>"Retry" on the lose popup.</summary>
     public const string LevelRetry = "LevelRetry";
+    /// <summary>The bottom banner, during the levels.</summary>
+    public const string Gameplay = "Gameplay";
 }

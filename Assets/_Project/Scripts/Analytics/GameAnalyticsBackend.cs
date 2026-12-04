@@ -104,6 +104,18 @@ public sealed class GameAnalyticsBackend : IAnalyticsBackend
         GameAnalytics.NewBusinessEvent(currency, amountInCents, itemType, itemId, cartType);
     }
 
+    public void Ad(AdKind kind, AdActivity activity, string adSdk, string placement)
+    {
+        GAAdAction action = activity switch
+        {
+            AdActivity.Shown => GAAdAction.Show,
+            AdActivity.Clicked => GAAdAction.Clicked,
+            _ => GAAdAction.FailedShow,
+        };
+        GAAdType type = kind == AdKind.Banner ? GAAdType.Banner : GAAdType.Interstitial;
+        GameAnalytics.NewAdEvent(action, type, adSdk, placement);
+    }
+
     public void Design(string eventId, float? value = null)
     {
         if (value.HasValue) GameAnalytics.NewDesignEvent(eventId, value.Value);

@@ -13,11 +13,13 @@ using UnityEngine;
 ///                The currency and item types are declared in Resources/GameAnalytics/Settings (Events tab):
 ///                GameAnalytics rejects resource events that are not declared there.
 ///   Design       Booster:Used:{Type}:Free|Coins, Booster:Denied:{Type}, Lives:OutOfLives,
-///                Ads:Interstitial:Shown:{Placement} (LevelWin|LevelRetry),
 ///                Shop:Opened:{Tab|CoinsPill|OutOfLives|BoosterDenied}, Shop:Iap:Started:{productId},
 ///                Shop:Iap:{Cancelled|PendingPayment|Failed|InvalidReceipt|Unavailable}:{productId},
 ///                RateUs:Prompted (the Google Play review card was asked for; Google decides if it shows).
 ///                Shop funnel: Shop:Opened -> Shop:Iap:Started -> Business (paid) or Shop:Iap:{outcome}.
+///   Ad           GameAnalytics ad events (Ad Activity reports): Show | FailedShow | Clicked, Banner | Interstitial,
+///                SDK "admob", placement LevelWin | LevelRetry (interstitial) or Gameplay (banner).
+///                FailedShow = the rules allowed an ad but none could show (no fill, offline): the fill rate.
 ///   Business     IAP revenue: currency, price in cents, "Coins"|"NoAds", product ID, cart "Shop" (Google receipt).
 ///   Resource     Source "Coins" {n} "IAP" {productId}; Sink "Coins" {price} "Shop" "{Type}Pack" (booster offers).
 ///                Item types "IAP" and "Shop" are declared in the GameAnalytics settings.
@@ -33,6 +35,9 @@ public sealed class AnalyticsEventsTracker
     public const string ItemLife = "Life";
     public const string ItemIap = "IAP";
     public const string ItemShop = "Shop";
+
+    /// <summary>The network that serves the ads (AdMob directly, no mediation). Lower case, as GameAnalytics asks.</summary>
+    public const string AdSdk = "admob";
 
     private static AnalyticsEventsTracker _shared;
 
@@ -83,7 +88,7 @@ public sealed class AnalyticsEventsTracker
         GameEvents.OnBoosterDenied += OnBoosterDenied;
         GameEvents.OnLivesBought += OnLivesBought;
         GameEvents.OnOutOfLives += OnOutOfLives;
-        GameEvents.OnInterstitialShown += OnInterstitialShown;
+        GameEvents.OnAdActivity += OnAdActivity;
         GameEvents.OnIapPurchased += OnIapPurchased;
         GameEvents.OnIapNotPurchased += OnIapNotPurchased;
         GameEvents.OnShopBoostersBought += OnShopBoostersBought;
@@ -107,7 +112,7 @@ public sealed class AnalyticsEventsTracker
         GameEvents.OnBoosterDenied -= OnBoosterDenied;
         GameEvents.OnLivesBought -= OnLivesBought;
         GameEvents.OnOutOfLives -= OnOutOfLives;
-        GameEvents.OnInterstitialShown -= OnInterstitialShown;
+        GameEvents.OnAdActivity -= OnAdActivity;
         GameEvents.OnIapPurchased -= OnIapPurchased;
         GameEvents.OnIapNotPurchased -= OnIapNotPurchased;
         GameEvents.OnShopBoostersBought -= OnShopBoostersBought;
@@ -174,8 +179,8 @@ public sealed class AnalyticsEventsTracker
 
     // ---------- Ads ----------
 
-    private void OnInterstitialShown(string placement) =>
-        _analytics.Design($"Ads:Interstitial:Shown:{(string.IsNullOrEmpty(placement) ? "Unknown" : placement)}");
+    private void OnAdActivity(AdKind kind, AdActivity activity, string placement) =>
+        _analytics.Ad(kind, activity, AdSdk, placement);
 
     // ---------- Defaults ----------
 

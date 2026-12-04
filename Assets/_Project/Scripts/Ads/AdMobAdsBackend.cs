@@ -37,6 +37,8 @@ public sealed class AdMobAdsBackend : IAdsBackend
     private int _retryAttempt;
     private Action<bool> _onInterstitialClosed;
 
+    public event Action<AdKind, AdActivity> Activity;
+
     public AdMobAdsBackend(AdUnitIds ids)
     {
         _ids = ids;
@@ -161,7 +163,14 @@ public sealed class AdMobAdsBackend : IAdsBackend
         AdSize size = AdSize.GetCurrentOrientationAnchoredAdaptiveBannerAdSizeWithWidth(AdSize.FullWidth);
 #endif
         _banner = new BannerView(_ids.Banner, size, AdPosition.Bottom);
-        _banner.OnBannerAdLoadFailed += error => Debug.Log($"[Ads] Banner not filled: {error?.GetMessage()}");
+        _banner.OnBannerAdLoadFailed += error => OnMainThread(() =>
+        {
+            Debug.Log($"[Ads] Banner not filled: {error?.GetMessage()}");
+            Raise(AdKind.Banner, AdActivity.FailedToShow);
+        });
+        // One per banner really seen (also each automatic refresh), not per load: hidden banners don't count
+        _banner.OnAdImpressionRecorded += () => OnMainThread(() => Raise(AdKind.Banner, AdActivity.Shown));
+        _banner.OnAdClicked += () => OnMainThread(() => Raise(AdKind.Banner, AdActivity.Clicked));
         // A banner that arrives after Show/Hide takes the visibility the game wants now
         _banner.OnBannerAdLoaded += () => OnMainThread(ApplyBannerVisibility);
         _banner.Hide();
@@ -234,6 +243,7 @@ public sealed class AdMobAdsBackend : IAdsBackend
             _interstitial?.Destroy();
             _interstitial = ad;
             ad.OnAdFullScreenContentClosed += () => OnMainThread(() => FinishInterstitial(true));
+            ad.OnAdClicked += () => OnMainThread(() => Raise(AdKind.Interstitial, AdActivity.Clicked));
             ad.OnAdFullScreenContentFailed += showError => OnMainThread(() =>
             {
                 Debug.LogWarning($"[Ads] Interstitial could not show: {showError?.GetMessage()}");
@@ -263,6 +273,8 @@ public sealed class AdMobAdsBackend : IAdsBackend
         AudioListener.pause = true;
         _interstitial.Show();
     }
+
+    private void Raise(AdKind kind, AdActivity activity) => Activity?.Invoke(kind, activity);
 
     private void FinishInterstitial(bool shown)
     {

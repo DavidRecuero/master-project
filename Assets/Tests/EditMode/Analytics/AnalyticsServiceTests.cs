@@ -54,6 +54,9 @@ public class FakeAnalyticsBackend : IAnalyticsBackend
 
     public void Business(string currency, int amountInCents, string itemType, string itemId, string cartType, string receipt, string signature) =>
         Events.Add($"business:{currency}:{amountInCents}:{itemType}:{itemId}:{cartType}");
+
+    public void Ad(AdKind kind, AdActivity activity, string adSdk, string placement) =>
+        Events.Add($"ad:{activity}:{kind}:{adSdk}:{placement}");
 }
 
 /// <summary>Analytics only with consent: start, stop sending, start again, and events dropped without a yes.</summary>
@@ -82,6 +85,7 @@ public class AnalyticsServiceTests
         _analytics.Progression(AnalyticsProgressionStatus.Start, "Level_001");
         _analytics.Resource(AnalyticsResourceFlow.Source, "Coins", 20, "Reward", "LevelWin");
         _analytics.Design("Booster:Used:Shuffle");
+        _analytics.Ad(AdKind.Interstitial, AdActivity.Shown, "admob", "LevelWin");
     }
 
     // ---------- Start ----------
@@ -316,6 +320,7 @@ public class AnalyticsServiceTests
             "progression:Start:Level_001::",
             "resource:Source:Coins:20:Reward:LevelWin",
             "design:Booster:Used:Shuffle:",
+            "ad:Shown:Interstitial:admob:LevelWin",
         }, _backend.Events);
     }
 
@@ -361,6 +366,7 @@ public class AnalyticsServiceTests
         _analytics.Resource(AnalyticsResourceFlow.Sink, "Coins", 0, "Booster", "Shuffle");
         _analytics.Resource(AnalyticsResourceFlow.Sink, "", 10, "Booster", "Shuffle");
         _analytics.Design(null);
+        _analytics.Ad(AdKind.Banner, AdActivity.Shown, "", "Gameplay");
 
         Assert.IsEmpty(_backend.Events);
     }

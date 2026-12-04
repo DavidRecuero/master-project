@@ -23,6 +23,9 @@ public class RecordingAnalyticsService : IAnalyticsService
 
     public void Business(string currency, int amountInCents, string itemType, string itemId, string cartType, string receipt, string signature) =>
         Calls.Add($"business:{currency}:{amountInCents}:{itemType}:{itemId}:{cartType}");
+
+    public void Ad(AdKind kind, AdActivity activity, string adSdk, string placement) =>
+        Calls.Add($"ad:{activity}:{kind}:{adSdk}:{placement}");
 }
 
 /// <summary>The measuring plan: which game event becomes which analytics event.</summary>
@@ -222,6 +225,23 @@ public class AnalyticsEventsTrackerTests
         GameEvents.TriggerLevelRewarded(20);
 
         Assert.IsEmpty(_analytics.Calls);
+    }
+
+    // ---------- Ads ----------
+
+    [Test]
+    public void AdActivity_IsAnAdEventOfAdMob()
+    {
+        GameEvents.TriggerAdActivity(AdKind.Interstitial, AdActivity.Shown, AdPlacements.LevelWin);
+        GameEvents.TriggerAdActivity(AdKind.Interstitial, AdActivity.FailedToShow, AdPlacements.LevelRetry);
+        GameEvents.TriggerAdActivity(AdKind.Banner, AdActivity.Clicked, AdPlacements.Gameplay);
+
+        CollectionAssert.AreEqual(new[]
+        {
+            "ad:Shown:Interstitial:admob:LevelWin",
+            "ad:FailedToShow:Interstitial:admob:LevelRetry",
+            "ad:Clicked:Banner:admob:Gameplay",
+        }, _analytics.Calls);
     }
 
     // ---------- Shop funnel and Rate Us ----------

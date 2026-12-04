@@ -33,4 +33,10 @@ public interface IAdsBackend
 
     /// <summary>Shows the loaded interstitial. onClosed(true) when the player closes it, (false) if it could not show.</summary>
     void ShowInterstitial(string placement, Action<bool> onClosed);
+
+    /// <summary>
+    /// What the SDK sees happen on its own, for analytics: banner impressions and banners without fill, and taps on
+    /// any ad. Raised on the main thread. The interstitial shown / not shown comes from ShowInterstitial instead.
+    /// </summary>
+    event Action<AdKind, AdActivity> Activity;
 }

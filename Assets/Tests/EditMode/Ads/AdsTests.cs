@@ -47,6 +47,11 @@ public class FakeAdsBackend : IAdsBackend
 
     public bool AdOnScreen => _pendingClose != null;
 
+    public event Action<AdKind, AdActivity> Activity;
+
+    /// <summary>The SDK reports something on its own (banner impression, no fill, a tap).</summary>
+    public void Raise(AdKind kind, AdActivity activity) => Activity?.Invoke(kind, activity);
+
     public void CloseAd(bool shown = true)
     {
         Action<bool> close = _pendingClose;
@@ -294,19 +299,101 @@ public class AdsServiceTests
         Assert.AreEqual(1, _backend.Shows);
     }
 
+    // Records GameEvents.OnAdActivity as "Kind:Activity:placement" while the test runs
+    private List<string> ListenToAdActivity(out Action stop)
+    {
+        var events = new List<string>();
+        Action<AdKind, AdActivity, string> listener = (kind, activity, placement) => events.Add($"{kind}:{activity}:{placement}");
+        GameEvents.OnAdActivity += listener;
+        stop = () => GameEvents.OnAdActivity -= listener;
+        return events;
+    }
+
     [Test]
-    public void Interstitial_Shown_RaisesTheGameEvent()
+    public void Interstitial_Shown_RaisesTheAdActivityWithThePlacement()
     {
         _service.Initialize(null);
-        string placement = null;
-        Action<string> listener = p => placement = p;
-        GameEvents.OnInterstitialShown += listener;
+        var events = ListenToAdActivity(out Action stop);
 
         _service.TryShowInterstitial(3, AdPlacements.LevelRetry, null);
         _backend.CloseAd();
-        GameEvents.OnInterstitialShown -= listener;
+        stop();
 
-        Assert.AreEqual(AdPlacements.LevelRetry, placement);
+        CollectionAssert.AreEqual(new[] { "Interstitial:Shown:LevelRetry" }, events);
+    }
+
+    [Test]
+    public void Interstitial_CouldNotOpen_IsAFailedShow()
+    {
+        _service.Initialize(null);
+        var events = ListenToAdActivity(out Action stop);
+
+        _service.TryShowInterstitial(3, AdPlacements.LevelWin, null);
+        _backend.CloseAd(false);
+        stop();
+
+        CollectionAssert.AreEqual(new[] { "Interstitial:FailedToShow:LevelWin" }, events);
+    }
+
+    [Test]
+    public void Interstitial_AllowedButNotLoaded_IsAFailedShow()
+    {
+        _service.Initialize(null);
+        _backend.Ready = false;
+        var events = ListenToAdActivity(out Action stop);
+
+        _service.TryShowInterstitial(3, AdPlacements.LevelWin, null);
+        stop();
+
+        CollectionAssert.AreEqual(new[] { "Interstitial:FailedToShow:LevelWin" }, events, "A missed opportunity: it counts for the fill rate");
+    }
+
+    [Test]
+    public void Interstitial_NotAllowed_RaisesNothing()
+    {
+        Make(new AdsRules(true, true, true, 10, 0, 1));
+        _service.Initialize(null);
+        var events = ListenToAdActivity(out Action stop);
+
+        _service.TryShowInterstitial(3, AdPlacements.LevelWin, null);   // before the first level with ads
+        stop();
+
+        Assert.IsEmpty(events, "The rules said no: it is not a missed ad");
+    }
+
+    [Test]
+    public void BackendActivity_ForwardedWithThePlacement()
+    {
+        _service.Initialize(null);
+        var events = ListenToAdActivity(out Action stop);
+
+        _backend.Raise(AdKind.Banner, AdActivity.Shown);
+        _backend.Raise(AdKind.Banner, AdActivity.FailedToShow);
+        _service.TryShowInterstitial(3, AdPlacements.LevelRetry, null);
+        _backend.Raise(AdKind.Interstitial, AdActivity.Clicked);
+        _backend.CloseAd();
+        stop();
+
+        CollectionAssert.AreEqual(new[]
+        {
+            "Banner:Shown:Gameplay",
+            "Banner:FailedToShow:Gameplay",
+            "Interstitial:Clicked:LevelRetry",
+            "Interstitial:Shown:LevelRetry",
+        }, events);
+    }
+
+    [Test]
+    public void AfterDispose_BackendActivityIsIgnored()
+    {
+        _service.Initialize(null);
+        _service.Dispose();
+        var events = ListenToAdActivity(out Action stop);
+
+        _backend.Raise(AdKind.Banner, AdActivity.Shown);
+        stop();
+
+        Assert.IsEmpty(events);
     }
 
     [Test]

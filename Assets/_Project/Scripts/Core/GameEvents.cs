@@ -40,8 +40,8 @@ public static class GameEvents
     public static event Action OnOutOfLives;
     /// <summary>The Google Play review card was asked for (Rate Us). The next interstitial is skipped.</summary>
     public static event Action OnReviewRequested;
-    /// <summary>An interstitial was shown and closed. The string is its placement (AdPlacements).</summary>
-    public static event Action<string> OnInterstitialShown;
+    /// <summary>Something happened to an ad: shown, failed to show or tapped. The string is its placement (AdPlacements).</summary>
+    public static event Action<AdKind, AdActivity, string> OnAdActivity;
     /// <summary>Boosters bought with coins in the shop. Type, units given and coins paid.</summary>
     public static event Action<BoosterType, int, int> OnShopBoostersBought;
     /// <summary>A real-money purchase was delivered: product, price and receipt (revenue analytics).</summary>
@@ -78,7 +78,7 @@ public static class GameEvents
     public static void TriggerLivesBought(int lives, int price) => OnLivesBought?.Invoke(lives, price);
     public static void TriggerOutOfLives() => OnOutOfLives?.Invoke();
     public static void TriggerReviewRequested() => OnReviewRequested?.Invoke();
-    public static void TriggerInterstitialShown(string placement) => OnInterstitialShown?.Invoke(placement);
+    public static void TriggerAdActivity(AdKind kind, AdActivity activity, string placement) => OnAdActivity?.Invoke(kind, activity, placement);
     public static void TriggerShopBoostersBought(BoosterType type, int units, int price) => OnShopBoostersBought?.Invoke(type, units, price);
     public static void TriggerIapPurchased(IapPurchaseInfo info) => OnIapPurchased?.Invoke(info);
     public static void TriggerIapNotPurchased(string productId, PurchaseOutcome outcome) => OnIapNotPurchased?.Invoke(productId, outcome);

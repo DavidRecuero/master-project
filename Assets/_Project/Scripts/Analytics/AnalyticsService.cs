@@ -143,4 +143,10 @@ public sealed class AnalyticsService : IAnalyticsService
         if (!IsActive || string.IsNullOrEmpty(currency) || amountInCents <= 0 || string.IsNullOrEmpty(itemId)) return;
         _backend.Business(currency, amountInCents, itemType, itemId, cartType, receipt, signature);
     }
+
+    public void Ad(AdKind kind, AdActivity activity, string adSdk, string placement)
+    {
+        if (!IsActive || string.IsNullOrEmpty(adSdk)) return;
+        _backend.Ad(kind, activity, adSdk, string.IsNullOrEmpty(placement) ? "Unknown" : placement);
+    }
 }

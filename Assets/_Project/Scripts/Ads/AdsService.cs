@@ -7,6 +7,10 @@ using UnityEngine;
 ///
 /// The interstitial is skipped once after the review card (GameEvents.OnReviewRequested): two interruptions
 /// in a row is the experience the frequency rules exist to avoid.
+///
+/// Analytics (GameEvents.OnAdActivity, with the placement): interstitial shown, or failed to show when the rules
+/// allowed one but none was loaded or it did not open (missed opportunities, the fill rate); the banner
+/// impressions, banners without fill and taps on ads come from the backend.
 /// </summary>
 public sealed class AdsService : IAdsService, IDisposable
 {
@@ -18,6 +22,7 @@ public sealed class AdsService : IAdsService, IDisposable
     private int _levelEndsSinceLast;
     private bool _skipNext;
     private bool _showing;
+    private string _showingPlacement;
     private bool _inGameplay;
     private bool _initializing;
     private bool _disposed;
@@ -33,6 +38,7 @@ public sealed class AdsService : IAdsService, IDisposable
 
         GameEvents.OnReviewRequested += OnReviewRequested;
         GameEvents.OnNoAdsOwned += RemoveAds;
+        if (_backend != null) _backend.Activity += OnBackendActivity;
     }
 
     public AdsRules Rules => _rules;
@@ -99,22 +105,28 @@ public sealed class AdsService : IAdsService, IDisposable
         if (!allowed || !_backend.IsInterstitialReady)
         {
             // Allowed but nothing loaded (no fill, offline): the player goes on; the next level end tries again
-            if (allowed) _backend.LoadInterstitial();
+            if (allowed)
+            {
+                GameEvents.TriggerAdActivity(AdKind.Interstitial, AdActivity.FailedToShow, placement);
+                _backend.LoadInterstitial();
+            }
             onDone?.Invoke();
             return;
         }
 
         _showing = true;
+        _showingPlacement = placement;
         _backend.ShowInterstitial(placement, shown =>
         {
             _showing = false;
+            _showingPlacement = null;
             if (shown)
             {
                 _levelEndsSinceLast = 0;
                 _lastInterstitialUtc = _clock.UtcNow;
-                GameEvents.TriggerInterstitialShown(placement);
             }
 
+            GameEvents.TriggerAdActivity(AdKind.Interstitial, shown ? AdActivity.Shown : AdActivity.FailedToShow, placement);
             onDone?.Invoke();
         });
     }
@@ -138,10 +150,18 @@ public sealed class AdsService : IAdsService, IDisposable
         _disposed = true;
         GameEvents.OnReviewRequested -= OnReviewRequested;
         GameEvents.OnNoAdsOwned -= RemoveAds;
+        if (_backend != null) _backend.Activity -= OnBackendActivity;
         if (IsInitialized) _backend.HideBanner();
     }
 
     private void OnReviewRequested() => _skipNext = true;
+
+    // The banner is always the gameplay one; a tap on an interstitial belongs to the one on screen
+    private void OnBackendActivity(AdKind kind, AdActivity activity)
+    {
+        string placement = kind == AdKind.Banner ? AdPlacements.Gameplay : _showingPlacement ?? "Unknown";
+        GameEvents.TriggerAdActivity(kind, activity, placement);
+    }
 
     private void ApplyBanner()
     {

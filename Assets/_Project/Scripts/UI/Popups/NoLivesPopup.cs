@@ -130,7 +130,7 @@ public class NoLivesPopup : PopupView
         }
 
         // Not enough coins: the shop opens on top, this popup stays to buy the life afterwards
-        GameEvents.TriggerCoinStoreRequested();
+        GameEvents.TriggerCoinStoreRequested(ShopEntry.OutOfLives);
     }
 
     private void Play()

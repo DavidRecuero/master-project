@@ -94,7 +94,8 @@ public class NoLivesPopupTests
         _lives.Coins = 5;
         var ui = Open();
         int shopRequests = 0;
-        System.Action onShop = () => shopRequests++;
+        ShopEntry? from = null;
+        System.Action<ShopEntry> onShop = entry => { shopRequests++; from = entry; };
         GameEvents.OnCoinStoreRequested += onShop;
 
         try
@@ -104,6 +105,7 @@ public class NoLivesPopupTests
             ui.popup.OnActionClicked();
 
             Assert.AreEqual(1, shopRequests);
+            Assert.AreEqual(ShopEntry.OutOfLives, from, "Analytics know the shop came from \"out of lives\"");
             Assert.AreEqual(5, _lives.Coins, "Nothing is paid");
             Assert.AreEqual(0, _played);
             Assert.AreEqual(1, _service.Count, "The popup stays, to buy the life after the shop");

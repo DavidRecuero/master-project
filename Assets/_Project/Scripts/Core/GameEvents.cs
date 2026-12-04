@@ -16,8 +16,8 @@ public static class GameEvents
     public static event Action<Item, int> OnBarrelDamaged;
     /// <summary>The player's coin balance changed. The int is the new balance.</summary>
     public static event Action<int> OnCoinsChanged;
-    /// <summary>The player asked for more coins (HUD "+" button). The store / rewarded ad flow listens here.</summary>
-    public static event Action OnCoinStoreRequested;
+    /// <summary>The player asked for more coins (coins pill, "out of lives"). The shop opens (ShopRouter).</summary>
+    public static event Action<ShopEntry> OnCoinStoreRequested;
     /// <summary>Three (or more) items of one color just matched in the tray. The int is their colorID.</summary>
     public static event Action<int> OnMatchCompleted;
     /// <summary>An item reached its slot in the tray (after the fly-in animation).</summary>
@@ -50,6 +50,10 @@ public static class GameEvents
     public static event Action<string, PurchaseOutcome> OnIapNotPurchased;
     /// <summary>The player owns "Remove ads" (bought now or restored). Ads stop for good.</summary>
     public static event Action OnNoAdsOwned;
+    /// <summary>The shop was opened (tab or popup). Where it was opened from.</summary>
+    public static event Action<ShopEntry> OnShopOpened;
+    /// <summary>A real-money purchase started (the Google Play dialog opens). Product ID.</summary>
+    public static event Action<string> OnIapStarted;
 
     public static void TriggerLevelCleared() => OnLevelCleared?.Invoke();
     public static void TriggerLevelFailed() => OnLevelFailed?.Invoke();
@@ -62,7 +66,7 @@ public static class GameEvents
     public static void TriggerLevelLoaded(LevelData data) => OnLevelLoaded?.Invoke(data);
     public static void TriggerBarrelDamaged(Item barrel, int livesLeft) => OnBarrelDamaged?.Invoke(barrel, livesLeft);
     public static void TriggerCoinsChanged(int balance) => OnCoinsChanged?.Invoke(balance);
-    public static void TriggerCoinStoreRequested() => OnCoinStoreRequested?.Invoke();
+    public static void TriggerCoinStoreRequested(ShopEntry from) => OnCoinStoreRequested?.Invoke(from);
     public static void TriggerMatchCompleted(int colorId) => OnMatchCompleted?.Invoke(colorId);
     public static void TriggerItemLandedInTray(Item item) => OnItemLandedInTray?.Invoke(item);
     public static void TriggerHiddenItemRevealed(Item item) => OnHiddenItemRevealed?.Invoke(item);
@@ -79,4 +83,6 @@ public static class GameEvents
     public static void TriggerIapPurchased(IapPurchaseInfo info) => OnIapPurchased?.Invoke(info);
     public static void TriggerIapNotPurchased(string productId, PurchaseOutcome outcome) => OnIapNotPurchased?.Invoke(productId, outcome);
     public static void TriggerNoAdsOwned() => OnNoAdsOwned?.Invoke();
+    public static void TriggerShopOpened(ShopEntry from) => OnShopOpened?.Invoke(from);
+    public static void TriggerIapStarted(string productId) => OnIapStarted?.Invoke(productId);
 }

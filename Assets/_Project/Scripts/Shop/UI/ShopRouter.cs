@@ -7,6 +7,7 @@ using UnityEngine;
 ///   - anywhere else (level, or over another popup): opens the shop popup on top.
 /// Installs itself before the first scene (so it also works when Play starts from another scene). The popup
 /// prefab is in Resources/Shop/ShopPopup.
+/// Every open is announced (GameEvents.OnShopOpened) with where it came from, for analytics.
 /// </summary>
 public static class ShopRouter
 {
@@ -23,17 +24,18 @@ public static class ShopRouter
         GameEvents.OnBoosterDenied += OpenForBoosters;
     }
 
-    public static void OpenShop() => Open(focusBoosters: false);
+    public static void OpenShop(ShopEntry from) => Open(from, focusBoosters: false);
 
-    private static void OpenForBoosters(BoosterType type) => Open(focusBoosters: true);
+    private static void OpenForBoosters(BoosterType type) => Open(ShopEntry.BoosterDenied, focusBoosters: true);
 
-    private static void Open(bool focusBoosters)
+    private static void Open(ShopEntry from, bool focusBoosters)
     {
         PopupService popups = PopupService.Instance;
 
         if (MainMenuTabs.Current != null && (popups == null || popups.Count == 0))
         {
             MainMenuTabs.Current.ShowShop(focusBoosters);
+            GameEvents.TriggerShopOpened(from);
             return;
         }
 
@@ -51,7 +53,9 @@ public static class ShopRouter
         }
 
         ShopPopup popup = popups.Open(_prefab);
-        if (popup != null && focusBoosters) popup.FocusBoosters();
+        if (popup == null) return;
+        if (focusBoosters) popup.FocusBoosters();
+        GameEvents.TriggerShopOpened(from);
     }
 
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]

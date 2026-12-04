@@ -94,6 +94,7 @@ public sealed class PurchaseService : IDisposable
 
         _buyingProductId = productId;
         _onBuyDone = onDone;
+        GameEvents.TriggerIapStarted(productId);
         _store.Purchase(productId);
     }
 

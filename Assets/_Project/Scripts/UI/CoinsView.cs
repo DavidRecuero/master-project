@@ -35,14 +35,16 @@ public class CoinsView : MonoBehaviour
     private void OnEnable()
     {
         GameEvents.OnCoinsChanged += Show;
-        if (storeButton != null) storeButton.onClick.AddListener(GameEvents.TriggerCoinStoreRequested);
+        if (storeButton != null) storeButton.onClick.AddListener(OnStoreClicked);
     }
 
     private void OnDisable()
     {
         GameEvents.OnCoinsChanged -= Show;
-        if (storeButton != null) storeButton.onClick.RemoveListener(GameEvents.TriggerCoinStoreRequested);
+        if (storeButton != null) storeButton.onClick.RemoveListener(OnStoreClicked);
     }
+
+    private static void OnStoreClicked() => GameEvents.TriggerCoinStoreRequested(ShopEntry.CoinsPill);
 
     private void Start()
     {

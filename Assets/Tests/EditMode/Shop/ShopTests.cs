@@ -172,6 +172,43 @@ public class PurchaseServiceTests
     }
 
     [Test]
+    public void Buy_AnnouncesTheStartOnce_BeforeTheStoreDialog()
+    {
+        var started = new List<string>();
+        System.Action<string> onStarted = id => started.Add($"{id}:{_store.Purchases.Count}");
+        GameEvents.OnIapStarted += onStarted;
+        try
+        {
+            _service.Buy("coins_600", null);
+            _service.Buy("coins_200", null);   // refused: another purchase is open
+        }
+        finally
+        {
+            GameEvents.OnIapStarted -= onStarted;
+        }
+
+        CollectionAssert.AreEqual(new[] { "coins_600:0" }, started, "Once, before the Google Play dialog opens");
+    }
+
+    [Test]
+    public void Buy_Unavailable_AnnouncesNoStart()
+    {
+        int started = 0;
+        System.Action<string> onStarted = _ => started++;
+        GameEvents.OnIapStarted += onStarted;
+        try
+        {
+            _service.Buy("not_a_product", null);
+        }
+        finally
+        {
+            GameEvents.OnIapStarted -= onStarted;
+        }
+
+        Assert.AreEqual(0, started);
+    }
+
+    [Test]
     public void SameTransactionTwice_DeliveredOnce_ConfirmedBothTimes()
     {
         _store.Pay("coins_200", "tx-A");

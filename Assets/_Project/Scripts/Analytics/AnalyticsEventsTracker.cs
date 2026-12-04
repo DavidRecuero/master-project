@@ -14,7 +14,10 @@ using UnityEngine;
 ///                GameAnalytics rejects resource events that are not declared there.
 ///   Design       Booster:Used:{Type}:Free|Coins, Booster:Denied:{Type}, Lives:OutOfLives,
 ///                Ads:Interstitial:Shown:{Placement} (LevelWin|LevelRetry),
-///                Shop:Iap:{Cancelled|PendingPayment|Failed|InvalidReceipt|Unavailable}:{productId}.
+///                Shop:Opened:{Tab|CoinsPill|OutOfLives|BoosterDenied}, Shop:Iap:Started:{productId},
+///                Shop:Iap:{Cancelled|PendingPayment|Failed|InvalidReceipt|Unavailable}:{productId},
+///                RateUs:Prompted (the Google Play review card was asked for; Google decides if it shows).
+///                Shop funnel: Shop:Opened -> Shop:Iap:Started -> Business (paid) or Shop:Iap:{outcome}.
 ///   Business     IAP revenue: currency, price in cents, "Coins"|"NoAds", product ID, cart "Shop" (Google receipt).
 ///   Resource     Source "Coins" {n} "IAP" {productId}; Sink "Coins" {price} "Shop" "{Type}Pack" (booster offers).
 ///                Item types "IAP" and "Shop" are declared in the GameAnalytics settings.
@@ -84,6 +87,9 @@ public sealed class AnalyticsEventsTracker
         GameEvents.OnIapPurchased += OnIapPurchased;
         GameEvents.OnIapNotPurchased += OnIapNotPurchased;
         GameEvents.OnShopBoostersBought += OnShopBoostersBought;
+        GameEvents.OnShopOpened += OnShopOpened;
+        GameEvents.OnIapStarted += OnIapStarted;
+        GameEvents.OnReviewRequested += OnReviewRequested;
     }
 
     public void Stop()
@@ -105,6 +111,9 @@ public sealed class AnalyticsEventsTracker
         GameEvents.OnIapPurchased -= OnIapPurchased;
         GameEvents.OnIapNotPurchased -= OnIapNotPurchased;
         GameEvents.OnShopBoostersBought -= OnShopBoostersBought;
+        GameEvents.OnShopOpened -= OnShopOpened;
+        GameEvents.OnIapStarted -= OnIapStarted;
+        GameEvents.OnReviewRequested -= OnReviewRequested;
     }
 
     // ---------- Progression ----------
@@ -161,6 +170,8 @@ public sealed class AnalyticsEventsTracker
 
     private void OnOutOfLives() => _analytics.Design("Lives:OutOfLives");
 
+    private void OnReviewRequested() => _analytics.Design("RateUs:Prompted");
+
     // ---------- Ads ----------
 
     private void OnInterstitialShown(string placement) =>
@@ -194,6 +205,11 @@ public sealed class AnalyticsEventsTracker
 
     private void OnIapNotPurchased(string productId, PurchaseOutcome outcome) =>
         _analytics.Design($"Shop:Iap:{outcome}:{(string.IsNullOrEmpty(productId) ? "Unknown" : productId)}");
+
+    private void OnShopOpened(ShopEntry from) => _analytics.Design($"Shop:Opened:{from}");
+
+    private void OnIapStarted(string productId) =>
+        _analytics.Design($"Shop:Iap:Started:{(string.IsNullOrEmpty(productId) ? "Unknown" : productId)}");
 
     private void OnShopBoostersBought(BoosterType type, int units, int price) =>
         _analytics.Resource(AnalyticsResourceFlow.Sink, Currency, price, ItemShop, $"{type}Pack");

@@ -224,6 +224,48 @@ public class AnalyticsEventsTrackerTests
         Assert.IsEmpty(_analytics.Calls);
     }
 
+    // ---------- Shop funnel and Rate Us ----------
+
+    [Test]
+    public void ShopOpened_IsADesignEventWithWhereFrom()
+    {
+        GameEvents.TriggerShopOpened(ShopEntry.Tab);
+        GameEvents.TriggerShopOpened(ShopEntry.CoinsPill);
+        GameEvents.TriggerShopOpened(ShopEntry.OutOfLives);
+        GameEvents.TriggerShopOpened(ShopEntry.BoosterDenied);
+
+        CollectionAssert.AreEqual(new[]
+        {
+            "design:Shop:Opened:Tab", "design:Shop:Opened:CoinsPill",
+            "design:Shop:Opened:OutOfLives", "design:Shop:Opened:BoosterDenied"
+        }, _analytics.Calls);
+    }
+
+    [Test]
+    public void IapStarted_IsADesignEventWithTheProduct()
+    {
+        GameEvents.TriggerIapStarted("coins_600");
+        GameEvents.TriggerIapStarted(null);
+
+        CollectionAssert.AreEqual(new[] { "design:Shop:Iap:Started:coins_600", "design:Shop:Iap:Started:Unknown" }, _analytics.Calls);
+    }
+
+    [Test]
+    public void IapNotPurchased_IsADesignEventWithTheOutcome()
+    {
+        GameEvents.TriggerIapNotPurchased("coins_200", PurchaseOutcome.Cancelled);
+
+        CollectionAssert.AreEqual(new[] { "design:Shop:Iap:Cancelled:coins_200" }, _analytics.Calls);
+    }
+
+    [Test]
+    public void ReviewRequested_IsADesignEvent()
+    {
+        GameEvents.TriggerReviewRequested();
+
+        CollectionAssert.AreEqual(new[] { "design:RateUs:Prompted" }, _analytics.Calls);
+    }
+
     [Test]
     public void StartTwice_DoesNotCountTwice()
     {

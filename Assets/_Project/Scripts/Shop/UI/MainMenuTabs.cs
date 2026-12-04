@@ -75,7 +75,13 @@ public class MainMenuTabs : MonoBehaviour
         if (focusBoosters && shopView != null) shopView.FocusBoosters();
     }
 
-    private void OnShopClicked() => ShowShop();
+    // Only a real change of page counts as opening the shop (tapping the tab already shown does nothing new)
+    private void OnShopClicked()
+    {
+        bool wasShown = Shown == Page.Shop;
+        ShowShop();
+        if (!wasShown) GameEvents.TriggerShopOpened(ShopEntry.Tab);
+    }
 
     private void Select(Page page)
     {

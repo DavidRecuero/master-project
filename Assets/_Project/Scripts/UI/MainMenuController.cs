@@ -1,3 +1,4 @@
+using System;
 using UnityEngine;
 using TMPro;
 using UnityEngine.SceneManagement;
@@ -16,8 +17,8 @@ public class MainMenuController : MonoBehaviour
     [SerializeField] private CoinsView coinsView;
     [Tooltip("LivesPill prefab: lives and time to the next one. Tapping it opens the lives popup.")]
     [SerializeField] private LivesView livesView;
-    [Tooltip("LevelPill prefab above the Play button")]
-    [SerializeField] private LevelPillView levelPill;
+    [Tooltip("LevelPath prefab: the current level (the one Play starts) and the next ones")]
+    [SerializeField] private LevelPathView levelPath;
     [Tooltip("Name text of the ProfilePill prefab (Play Games name, or Guest)")]
     [SerializeField] private TextMeshProUGUI playerIdText;
     [Tooltip("LocalizeStringEvent on that same text. Used for the guest label; turned off while it shows the Play Games name (a name is never translated).")]
@@ -45,6 +46,7 @@ public class MainMenuController : MonoBehaviour
     private ISceneLoader _sceneLoader;
     private IPopupService _popupService;
     private ILivesService _lives;
+    private Func<int, LevelDifficulty> _difficultyOf;
 
     public void Initialize(IUserDataProvider userDataProvider, ISceneLoader sceneLoader, IPopupService popupService = null, ILivesService lives = null)
     {
@@ -53,6 +55,12 @@ public class MainMenuController : MonoBehaviour
         if (popupService != null) _popupService = popupService;
         if (lives != null) _lives = lives;
         UpdateUI();
+    }
+
+    /// <summary>Optional injection (tests). Without it, the difficulty comes from the shared level catalog.</summary>
+    public void SetDifficultyLookup(Func<int, LevelDifficulty> difficultyOf)
+    {
+        _difficultyOf = difficultyOf;
     }
 
     private void Awake()
@@ -82,8 +90,12 @@ public class MainMenuController : MonoBehaviour
         // Lives pill (it also opens the lives popup on its own)
         if (livesView != null && _lives != null) livesView.Initialize(_lives, _popupService);
 
-        // Current level, on the shared LevelPill
-        if (levelPill != null) levelPill.SetLevel(_userDataProvider.CurrentLevel);
+        // Current level and the next ones, with their difficulty
+        if (levelPath != null)
+        {
+            _difficultyOf ??= LevelDifficultyLookup.FromCatalog();
+            levelPath.Show(_userDataProvider.CurrentLevel, _difficultyOf);
+        }
 
         UpdatePlayerLabel(PlayerSession.DisplayName, _userDataProvider.UserId);
 

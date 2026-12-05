@@ -291,6 +291,14 @@ MonoBehaviour:
     m_Key: shop.no_ads_desc
     m_Metadata:
       m_Items: []
+  - m_Id: 348100000000046
+    m_Key: menu.difficulty_hard
+    m_Metadata:
+      m_Items: []
+  - m_Id: 348100000000047
+    m_Key: menu.difficulty_very_hard
+    m_Metadata:
+      m_Items: []
   m_Metadata:
     m_Items: []
   m_KeyGenerator:

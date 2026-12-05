@@ -301,6 +301,14 @@ MonoBehaviour:
     m_Localized: Sense bàners ni anuncis entre nivells
     m_Metadata:
       m_Items: []
+  - m_Id: 348100000000046
+    m_Localized: Difícil
+    m_Metadata:
+      m_Items: []
+  - m_Id: 348100000000047
+    m_Localized: Molt difícil
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds:

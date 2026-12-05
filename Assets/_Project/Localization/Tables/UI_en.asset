@@ -303,6 +303,14 @@ MonoBehaviour:
     m_Localized: No banners and no ads between levels
     m_Metadata:
       m_Items: []
+  - m_Id: 348100000000046
+    m_Localized: Hard
+    m_Metadata:
+      m_Items: []
+  - m_Id: 348100000000047
+    m_Localized: Very hard
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds:

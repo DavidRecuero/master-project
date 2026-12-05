@@ -12,7 +12,7 @@ public class MainMenuControllerTests
     private FakeUserDataProvider _userDataProvider;
     private FakeSceneLoader _sceneLoader;
     private TextMeshProUGUI _coinsText;
-    private LevelPillView _levelPill;
+    private LevelPathView _levelPath;
 
     [SetUp]
     public void SetUp()
@@ -25,11 +25,11 @@ public class MainMenuControllerTests
         _userDataProvider = new FakeUserDataProvider();
         _sceneLoader = new FakeSceneLoader();
 
-        // CoinsPill and LevelPill prefabs, reduced to their views and labels
+        // CoinsPill and LevelPath prefabs, reduced to their views and labels
         var coinsGo = new GameObject("CoinsPill");
-        var pillGo = new GameObject("LevelPill");
+        var pathGo = new GameObject("LevelPath", typeof(RectTransform));
         coinsGo.transform.SetParent(_gameObject.transform);
-        pillGo.transform.SetParent(_gameObject.transform);
+        pathGo.transform.SetParent(_gameObject.transform);
 
         _coinsText = new GameObject("Amount").AddComponent<TextMeshProUGUI>();
         _coinsText.transform.SetParent(coinsGo.transform);
@@ -37,10 +37,11 @@ public class MainMenuControllerTests
         typeof(CoinsView).GetField("amountText", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance)
             ?.SetValue(coinsView, _coinsText);
 
-        _levelPill = pillGo.AddComponent<LevelPillView>();
+        _levelPath = pathGo.AddComponent<LevelPathView>();
+        _controller.SetDifficultyLookup(level => LevelDifficulty.Normal);
 
         SetField("coinsView", coinsView);
-        SetField("levelPill", _levelPill);
+        SetField("levelPath", _levelPath);
     }
 
     [TearDown]
@@ -52,7 +53,7 @@ public class MainMenuControllerTests
     }
 
     [Test]
-    public void Initialize_UpdatesCoinsAndLevelPill_Correctly()
+    public void Initialize_UpdatesCoinsAndLevelPath_Correctly()
     {
         _userDataProvider.Coins = 1250;
         _userDataProvider.CurrentLevel = 4;
@@ -60,7 +61,7 @@ public class MainMenuControllerTests
         _controller.Initialize(_userDataProvider, _sceneLoader);
 
         Assert.AreEqual("1.250", _coinsText.text);
-        Assert.AreEqual(4, _levelPill.Level);
+        Assert.AreEqual(4, _levelPath.CurrentLevel);
     }
 
     [TestCase("Ana", 14, "Ana")]

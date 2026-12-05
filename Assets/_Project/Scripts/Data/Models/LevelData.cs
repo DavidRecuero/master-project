@@ -8,6 +8,11 @@ public class LevelData
     public int height;
     public List<PipeData> pipes;
     public List<Vector2IntData> fog;
+
+    /// <summary>"hard" or "very_hard"; missing or anything else = Normal (see LevelDifficulties.Parse).</summary>
+    public string difficulty;
+
+    public LevelDifficulty Difficulty => LevelDifficulties.Parse(difficulty);
 }
 
 [System.Serializable]

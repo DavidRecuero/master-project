@@ -708,15 +708,6 @@ MonoBehaviour:
     m_FallbackState: 0
     m_WaitForCompletion: 0
     m_LocalVariables: []
-  thanksText:
-    m_TableReference:
-      m_TableCollectionName: UI
-    m_TableEntryReference:
-      m_KeyId: 0
-      m_Key: shop.thanks
-    m_FallbackState: 0
-    m_WaitForCompletion: 0
-    m_LocalVariables: []
   storeCheckSeconds: 0.5
   references:
     version: 2

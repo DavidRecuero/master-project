@@ -12,7 +12,8 @@ using UnityEngine.UI;
 ///     the store, in the player's currency.
 ///   - Boosters: the coin offers (10 units cheaper than one by one), always. Grey without enough coins: tapping
 ///     it gives error feedback and, if the coin packs are shown, scrolls to them.
-/// A status line tells how a purchase ended (thanks, pending payment, failed). Cancelling says nothing.
+/// A status line tells when a purchase didn't end well (pending payment, failed). A delivered purchase says nothing:
+/// the coins counter or the "No ads" row going away already show it. Cancelling says nothing either.
 /// </summary>
 public class ShopView : MonoBehaviour
 {
@@ -43,7 +44,6 @@ public class ShopView : MonoBehaviour
     [SerializeField] private LocalizeStringEvent statusLabel;
     [SerializeField] private LocalizedString pendingText = new LocalizedString();
     [SerializeField] private LocalizedString failedText = new LocalizedString();
-    [SerializeField] private LocalizedString thanksText = new LocalizedString();
 
     [Tooltip("Seconds between checks while the store is still connecting")]
     [SerializeField] private float storeCheckSeconds = 0.5f;
@@ -178,9 +178,7 @@ public class ShopView : MonoBehaviour
 
             switch (outcome)
             {
-                case PurchaseOutcome.Delivered:
-                    ShowStatus(thanksText);
-                    break;
+                case PurchaseOutcome.Delivered: break;
                 case PurchaseOutcome.PendingPayment: ShowStatus(pendingText); break;
                 case PurchaseOutcome.Cancelled: break;
                 default: ShowStatus(failedText); break;

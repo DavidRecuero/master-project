@@ -55,6 +55,10 @@ public sealed class AdMobAdsBackend : IAdsBackend
 
         _onInitialized = onDone;
 
+        // Every SDK and UMP callback is passed to the main thread through this executor (OnMainThread). MobileAds.Initialize
+        // creates it, but the consent flow runs before that: without it the UMP answers stay queued and the flow never ends
+        MobileAdsEventExecutor.Initialize();
+
 #if UNITY_EDITOR
         // No consent form in the editor: the SDK shows placeholder ads
         StartSdk();

@@ -5,7 +5,8 @@ using UnityEngine;
 
 /// <summary>
 /// Draws one pipe: tube pieces (with their shadow and the glass over the items), inlet and outlet mouths, the exit platform and the
-/// inlet counter with the number of elements still waiting in the queue.
+/// inlet counter with the number of elements still waiting in the queue, plus the flash of the whole tube when the
+/// player takes an item from this pipe.
 /// Dumb view: it only reads the Pipe it was built for; PipeBoardRenderer tells it when to refresh.
 /// </summary>
 public class PipeView : MonoBehaviour
@@ -17,6 +18,7 @@ public class PipeView : MonoBehaviour
     private PlatformStripesFx platformFx;
     private GameObject counterRoot;
     private TextMeshPro counterText;
+    private PipeFlashFx flash;
 
     public Pipe Pipe => pipe;
 
@@ -79,6 +81,7 @@ public class PipeView : MonoBehaviour
             Color tint = tileSet.DepthTint(depth);
             Vector3 shadowOffset = new Vector3(tileSet.shadowOffset.x, tileSet.shadowOffset.y, 0f);
 
+            var tubes = new List<SpriteRenderer>();
             foreach (PipePiece piece in PipePieceResolver.ResolvePieces(path))
             {
                 Sprite sprite = tileSet.GetPiece(piece.Type);
@@ -86,8 +89,8 @@ public class PipeView : MonoBehaviour
 
                 CreateRenderer($"Shadow_{piece.Cell.x}_{piece.Cell.y}", sprite, pos + shadowOffset,
                     BoardSortingOrder.For(layer, BoardSortingOrder.Shadow), tileSet.shadowColor, tileSet.pieceOverlapScale);
-                CreateRenderer($"Tube_{piece.Cell.x}_{piece.Cell.y}", sprite, pos,
-                    BoardSortingOrder.For(layer, BoardSortingOrder.Tube), tint, tileSet.pieceOverlapScale);
+                tubes.Add(CreateRenderer($"Tube_{piece.Cell.x}_{piece.Cell.y}", sprite, pos,
+                    BoardSortingOrder.For(layer, BoardSortingOrder.Tube), tint, tileSet.pieceOverlapScale));
 
                 // Glass over the items in this piece. Scale 1 (no overlap): the glass is see-through,
                 // so overlapping pieces would draw a brighter line at every joint.
@@ -103,6 +106,9 @@ public class PipeView : MonoBehaviour
             // The outlet mouth is pulled back into the last tube cell so it never overlaps the platform
             CreateMouth(outlet, gridToWorld, layer, tileSet.outletMouthInset);
             CreateCounter(inlet, gridToWorld, layer, counterBounds);
+
+            flash = gameObject.AddComponent<PipeFlashFx>();
+            flash.Initialize(tubes, tileSet.flashColor, tileSet.flashDuration);
         }
 
         // Exit platform
@@ -117,6 +123,12 @@ public class PipeView : MonoBehaviour
         }
 
         Refresh();
+    }
+
+    /// <summary>Flashes the whole tube (restarts the flash if it was still fading).</summary>
+    public void PlayFlash()
+    {
+        if (flash != null) flash.Play();
     }
 
     /// <summary>Updates the platform state and the counter from the pipe's current data.</summary>

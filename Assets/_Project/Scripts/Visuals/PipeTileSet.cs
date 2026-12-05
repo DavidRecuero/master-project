@@ -55,6 +55,12 @@ public class PipeTileSet : ScriptableObject
     [Tooltip("Hide the counter when no items are waiting")]
     public bool hideCounterWhenEmpty = true;
 
+    [Header("Selection flash")]
+    [Tooltip("Colour the whole tube turns to when the player takes an item from the pipe. Alpha = strength (0 = no flash)")]
+    public Color flashColor = new Color32(0xFA, 0xC7, 0x75, 0xFF);
+    [Tooltip("Seconds the tube takes to fade back to its own colour")]
+    public float flashDuration = 0.4f;
+
     [Header("Depth")]
     [Tooltip("Each layer below the top one is tinted this much darker")]
     [Range(0f, 0.2f)] public float depthTintStep = 0.05f;

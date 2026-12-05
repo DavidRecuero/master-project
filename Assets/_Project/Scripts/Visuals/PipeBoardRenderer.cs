@@ -4,7 +4,8 @@ using UnityEngine;
 
 /// <summary>
 /// Builds the visual board: the panel behind the cells and one PipeView per pipe.
-/// Refreshes platforms and inlet counters every time the board changes.
+/// Refreshes platforms and inlet counters every time the board changes, and flashes the pipe the player has just
+/// taken an item from.
 /// </summary>
 public class PipeBoardRenderer : MonoBehaviour
 {
@@ -19,11 +20,13 @@ public class PipeBoardRenderer : MonoBehaviour
     private void OnEnable()
     {
         GameEvents.OnBoardChanged += RefreshAll;
+        GameEvents.OnItemCollectedByPlayer += HandleItemCollected;
     }
 
     private void OnDisable()
     {
         GameEvents.OnBoardChanged -= RefreshAll;
+        GameEvents.OnItemCollectedByPlayer -= HandleItemCollected;
     }
 
     /// <summary>
@@ -53,6 +56,23 @@ public class PipeBoardRenderer : MonoBehaviour
             view.Build(pipe, tileSet, gridToWorld, depths.TryGetValue(pipe, out int depth) ? depth : 0, face);
             views.Add(view);
         }
+    }
+
+    /// <summary>The view drawing this pipe, or null.</summary>
+    public PipeView ViewOf(Pipe pipe)
+    {
+        if (pipe == null) return null;
+        foreach (PipeView view in views)
+        {
+            if (view != null && view.Pipe == pipe) return view;
+        }
+        return null;
+    }
+
+    private void HandleItemCollected(Item item, Pipe pipe)
+    {
+        PipeView view = ViewOf(pipe);
+        if (view != null) view.PlayFlash();
     }
 
     public void RefreshAll()

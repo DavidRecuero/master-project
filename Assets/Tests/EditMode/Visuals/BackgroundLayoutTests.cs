@@ -14,6 +14,34 @@ public class BackgroundLayoutTests
     }
 
     [Test]
+    public void ScrollOffset_Still_IsZero()
+    {
+        Assert.AreEqual(Vector2.zero, BackgroundView.ScrollOffset(Vector2.zero, 37f, new Vector2(2f, 3f)));
+    }
+
+    [Test]
+    public void ScrollOffset_MovesInTilesPerSecond()
+    {
+        Vector2 offset = BackgroundView.ScrollOffset(new Vector2(0.1f, 0.2f), 2f, new Vector2(2f, 3f));
+
+        Assert.AreEqual(0.4f, offset.x, 1e-4f);   // 0.2 tiles of 2 units
+        Assert.AreEqual(1.2f, offset.y, 1e-4f);   // 0.4 tiles of 3 units
+    }
+
+    [Test]
+    public void ScrollOffset_WrapsEveryTile_AlsoMovingBackwards()
+    {
+        Vector2 tile = new Vector2(2f, 2f);
+
+        Vector2 offset = BackgroundView.ScrollOffset(new Vector2(0.25f, -0.25f), 5f, tile);   // 1.25 and -1.25 tiles
+
+        Assert.AreEqual(0.5f, offset.x, 1e-4f);   // 0.25 of a tile
+        Assert.AreEqual(1.5f, offset.y, 1e-4f);   // -0.25 wraps to 0.75 of a tile
+        Assert.That(offset.x, Is.InRange(0f, tile.x));
+        Assert.That(offset.y, Is.InRange(0f, tile.y));
+    }
+
+    [Test]
     public void BandHeight_iPhone13_MatchesTheMockup()
     {
         // 1170 x 2532 = 3 px per pt; 101 pt band + 34 pt home indicator = 135 pt

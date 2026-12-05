@@ -47,6 +47,8 @@ public class PipeTileSet : ScriptableObject
     [Tooltip("Distance from the inlet mouth to the centre of the post / plate, in cells")]
     public float counterPostDistance = 0.19f;
     public float counterPlateDistance = 0.48f;
+    [Tooltip("Minimum gap between the counter plate and the board panel edge, in world units. A plate that would go past it is pushed inside.")]
+    public float counterEdgeMargin = 0.05f;
     public TMP_FontAsset counterFont;
     public float counterFontSize = 2.6f;
     public Color counterTextColor = new Color32(0x22, 0x30, 0x4A, 0xFF);

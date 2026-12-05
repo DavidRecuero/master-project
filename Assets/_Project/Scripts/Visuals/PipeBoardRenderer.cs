@@ -35,7 +35,9 @@ public class PipeBoardRenderer : MonoBehaviour
         Clear();
         if (tileSet == null || pipes == null) return;
 
-        BuildPanel(width, height, gridToWorld, frame);
+        // The panel face is also the area the inlet counters must stay inside
+        Rect? face = width > 0 && height > 0 ? PanelFace(FittedFace(width, height, gridToWorld), frame) : (Rect?)null;
+        if (face.HasValue) BuildPanel(face.Value);
 
         // Darken only what is really covered by another pipe, not every layer below the top one
         Dictionary<Pipe, int> depths = PipeDepthCalculator.Compute(pipes);
@@ -48,7 +50,7 @@ public class PipeBoardRenderer : MonoBehaviour
             go.transform.SetParent(EnsureRoot(), false);
 
             PipeView view = go.AddComponent<PipeView>();
-            view.Build(pipe, tileSet, gridToWorld, depths.TryGetValue(pipe, out int depth) ? depth : 0);
+            view.Build(pipe, tileSet, gridToWorld, depths.TryGetValue(pipe, out int depth) ? depth : 0, face);
             views.Add(view);
         }
     }
@@ -85,11 +87,9 @@ public class PipeBoardRenderer : MonoBehaviour
         return root;
     }
 
-    private void BuildPanel(int width, int height, Func<Vector2Int, Vector3> gridToWorld, Rect? frame)
+    private void BuildPanel(Rect face)
     {
-        if (tileSet.boardPanel == null || width <= 0 || height <= 0) return;
-
-        Rect face = PanelFace(FittedFace(width, height, gridToWorld), frame);
+        if (tileSet.boardPanel == null) return;
 
         GameObject go = new GameObject("BoardPanel");
         go.transform.SetParent(EnsureRoot(), false);

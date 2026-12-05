@@ -34,8 +34,37 @@ public class PipeView : MonoBehaviour
         return pipe != null && pipe.activeItems != null && pipe.activeItems.Count > 0;
     }
 
+    /// <summary>
+    /// Moves a rect of the given size the least possible so it fits inside bounds (shrunk by margin).
+    /// On an axis where it can't fit, it is centred on the bounds.
+    /// </summary>
+    public static Vector3 KeepInside(Vector3 center, Vector2 size, Rect bounds, float margin)
+    {
+        return new Vector3(
+            ClampAxis(center.x, size.x * 0.5f, bounds.xMin + margin, bounds.xMax - margin),
+            ClampAxis(center.y, size.y * 0.5f, bounds.yMin + margin, bounds.yMax - margin),
+            center.z);
+    }
+
+    private static float ClampAxis(float value, float halfSize, float min, float max)
+    {
+        float low = min + halfSize;
+        float high = max - halfSize;
+        return low > high ? (min + max) * 0.5f : Mathf.Clamp(value, low, high);
+    }
+
+    /// <summary>
+    /// Where the counter post goes (cells from the mouth, outwards) when the plate ended up plateDistance from it:
+    /// the post keeps its gap to the plate. Negative = it would be inside the tube, so it is not drawn.
+    /// </summary>
+    public static float PostDistance(float plateDistance, float defaultPlateDistance, float defaultPostDistance)
+    {
+        return plateDistance - (defaultPlateDistance - defaultPostDistance);
+    }
+
     /// <param name="depth">How many layers this pipe is below the top layer (0 = top).</param>
-    public void Build(Pipe targetPipe, PipeTileSet set, Func<Vector2Int, Vector3> gridToWorld, int depth)
+    /// <param name="counterBounds">Area the inlet counter must stay inside (the board panel face). Null = no limit.</param>
+    public void Build(Pipe targetPipe, PipeTileSet set, Func<Vector2Int, Vector3> gridToWorld, int depth, Rect? counterBounds = null)
     {
         pipe = targetPipe;
         tileSet = set;
@@ -73,7 +102,7 @@ public class PipeView : MonoBehaviour
             CreateMouth(inlet, gridToWorld, layer, 0f);
             // The outlet mouth is pulled back into the last tube cell so it never overlaps the platform
             CreateMouth(outlet, gridToWorld, layer, tileSet.outletMouthInset);
-            CreateCounter(inlet, gridToWorld, layer);
+            CreateCounter(inlet, gridToWorld, layer, counterBounds);
         }
 
         // Exit platform
@@ -120,7 +149,7 @@ public class PipeView : MonoBehaviour
             BoardSortingOrder.For(layer, BoardSortingOrder.Mouth), Color.white, 1f);
     }
 
-    private void CreateCounter(PipeMouth inlet, Func<Vector2Int, Vector3> gridToWorld, int layer)
+    private void CreateCounter(PipeMouth inlet, Func<Vector2Int, Vector3> gridToWorld, int layer, Rect? bounds)
     {
         if (tileSet.counterPlate == null) return;
 
@@ -133,14 +162,21 @@ public class PipeView : MonoBehaviour
         counterRoot.transform.SetParent(transform, false);
         counterRoot.transform.position = mouthPos;
 
-        if (tileSet.counterPost != null)
+        // The plate points out of the inlet. On a side inlet of a wide board that can leave the screen,
+        // so it is pushed back inside the panel (over the start of the tube) just as much as needed.
+        Vector3 platePos = mouthPos + outward * tileSet.counterPlateDistance;
+        if (bounds.HasValue)
+            platePos = KeepInside(platePos, tileSet.counterPlate.bounds.size, bounds.Value, tileSet.counterEdgeMargin);
+
+        // The post slides back with the plate; once it would go into the tube it is dropped
+        float postDistance = PostDistance(Vector3.Dot(platePos - mouthPos, outward) / outward.sqrMagnitude, tileSet.counterPlateDistance, tileSet.counterPostDistance);
+        if (tileSet.counterPost != null && postDistance >= 0f)
         {
-            SpriteRenderer post = CreateRenderer("Post", tileSet.counterPost, mouthPos + outward * tileSet.counterPostDistance,
+            SpriteRenderer post = CreateRenderer("Post", tileSet.counterPost, mouthPos + outward * postDistance,
                 BoardSortingOrder.For(layer, BoardSortingOrder.Counter), Color.white, 1f, counterRoot.transform);
             if (!inlet.IsHorizontalBar) post.transform.rotation = Quaternion.Euler(0f, 0f, 90f); // Horizontal flow
         }
 
-        Vector3 platePos = mouthPos + outward * tileSet.counterPlateDistance;
         CreateRenderer("Plate", tileSet.counterPlate, platePos,
             BoardSortingOrder.For(layer, BoardSortingOrder.Counter), Color.white, 1f, counterRoot.transform);
 

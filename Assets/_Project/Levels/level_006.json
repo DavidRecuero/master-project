@@ -1,11 +1,15 @@
 {
   "levelNumber": 6,
   "width": 5,
-  "height": 5,
+  "height": 6,
   "pipes": [
     {
       "layer": 0,
       "path": [
+        {
+          "x": 0,
+          "y": 4
+        },
         {
           "x": 1,
           "y": 4
@@ -19,6 +23,14 @@
           "y": 2
         },
         {
+          "x": 0,
+          "y": 2
+        },
+        {
+          "x": 0,
+          "y": 1
+        },
+        {
           "x": 1,
           "y": 1
         },
@@ -29,24 +41,16 @@
       ],
       "items": [
         {
-          "colorId": 0
-        },
-        {
           "colorId": 1
         },
         {
-          "colorId": 2,
-          "type": 1
+          "colorId": 1
         },
         {
           "colorId": 0
         },
         {
           "colorId": 3
-        },
-        {
-          "colorId": 1,
-          "type": 1
         },
         {
           "colorId": 2
@@ -56,6 +60,12 @@
         },
         {
           "colorId": 3
+        },
+        {
+          "colorId": 3
+        },
+        {
+          "colorId": 0
         }
       ]
     },
@@ -63,8 +73,12 @@
       "layer": 1,
       "path": [
         {
-          "x": 2,
-          "y": 4
+          "x": 4,
+          "y": 3
+        },
+        {
+          "x": 3,
+          "y": 3
         },
         {
           "x": 2,
@@ -85,6 +99,12 @@
       ],
       "items": [
         {
+          "colorId": 2
+        },
+        {
+          "colorId": 0
+        },
+        {
           "colorId": 1
         },
         {
@@ -94,21 +114,16 @@
           "colorId": 2
         },
         {
-          "colorId": 3,
-          "type": 1
+          "colorId": 0
         },
         {
           "colorId": 0
         },
         {
-          "colorId": 0,
-          "type": 1
+          "colorId": 0
         },
         {
-          "colorId": 1
-        },
-        {
-          "colorId": 3
+          "colorId": 2
         },
         {
           "colorId": 2
@@ -119,16 +134,8 @@
       "layer": 2,
       "path": [
         {
-          "x": 3,
-          "y": 4
-        },
-        {
-          "x": 3,
-          "y": 3
-        },
-        {
-          "x": 3,
-          "y": 2
+          "x": 4,
+          "y": 1
         },
         {
           "x": 3,
@@ -141,14 +148,13 @@
       ],
       "items": [
         {
-          "colorId": 3
-        },
-        {
           "colorId": 2
         },
         {
-          "colorId": 0,
-          "type": 1
+          "colorId": 0
+        },
+        {
+          "colorId": 0
         },
         {
           "colorId": 1
@@ -157,11 +163,7 @@
           "colorId": 0
         },
         {
-          "colorId": 2
-        },
-        {
-          "colorId": 3,
-          "type": 1
+          "colorId": 1
         },
         {
           "colorId": 1

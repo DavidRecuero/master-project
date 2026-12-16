@@ -1,7 +1,5 @@
 using System.Collections.Generic;
 using UnityEngine;
-using UnityEngine.Localization;
-using UnityEngine.Localization.Components;
 using UnityEngine.UI;
 
 /// <summary>
@@ -12,9 +10,6 @@ using UnityEngine.UI;
 ///     the store, in the player's currency.
 ///   - Boosters: the coin offers (10 units cheaper than one by one), always. Grey without enough coins: tapping
 ///     it gives error feedback and, if the coin packs are shown, scrolls to them.
-/// A status line only tells about a pending payment (it arrives later). A delivered purchase says nothing: the coins
-/// counter or the "No ads" row going away already show it. A failed or cancelled one says nothing either: the shop
-/// stays as it was and the player can try again.
 /// </summary>
 public class ShopView : MonoBehaviour
 {
@@ -41,10 +36,7 @@ public class ShopView : MonoBehaviour
     [Header("Cards")]
     [SerializeField] private ShopItemView itemPrefab;
 
-    [Header("Status")]
-    [SerializeField] private LocalizeStringEvent statusLabel;
-    [SerializeField] private LocalizedString pendingText = new LocalizedString();
-
+    [Header("Store")]
     [Tooltip("Seconds between checks while the store is still connecting")]
     [SerializeField] private float storeCheckSeconds = 0.5f;
 
@@ -67,7 +59,6 @@ public class ShopView : MonoBehaviour
     {
         GameEvents.OnCoinsChanged += HandleCoinsChanged;
         GameEvents.OnNoAdsOwned += Rebuild;
-        HideStatus();
         Rebuild();
         if (scroll != null) scroll.verticalNormalizedPosition = 1f;
     }
@@ -171,20 +162,10 @@ public class ShopView : MonoBehaviour
 
     private void BuyIap(IapProduct product)
     {
-        HideStatus();
-        Shop.Buy(product, outcome =>
+        // Whatever the outcome, the cards show the new state (e.g. the "No ads" row goes away once owned)
+        Shop.Buy(product, _ =>
         {
-            if (this == null) return;   // closed while Google's dialog was open
-
-            switch (outcome)
-            {
-                case PurchaseOutcome.Delivered: break;
-                case PurchaseOutcome.PendingPayment: ShowStatus(pendingText); break;
-                case PurchaseOutcome.Cancelled: break;
-                default: break;   // Failed: nothing changes, the player can try again
-            }
-
-            Rebuild();
+            if (this != null) Rebuild();   // null: closed while Google's dialog was open
         });
         RefreshInteractable();
     }
@@ -227,17 +208,5 @@ public class ShopView : MonoBehaviour
     {
         int index = (int)type;
         return boosterIcons != null && index >= 0 && index < boosterIcons.Length ? boosterIcons[index] : null;
-    }
-
-    private void ShowStatus(LocalizedString text)
-    {
-        if (statusLabel == null || text == null || text.IsEmpty) return;
-        statusLabel.StringReference = text;
-        statusLabel.gameObject.SetActive(true);
-    }
-
-    private void HideStatus()
-    {
-        if (statusLabel != null) statusLabel.gameObject.SetActive(false);
     }
 }

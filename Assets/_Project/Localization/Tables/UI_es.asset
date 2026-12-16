@@ -281,18 +281,6 @@ MonoBehaviour:
     m_Localized: Quitar anuncios
     m_Metadata:
       m_Items: []
-  - m_Id: 348100000000040
-    m_Localized: '¡Gracias por tu compra!'
-    m_Metadata:
-      m_Items: []
-  - m_Id: 348100000000041
-    m_Localized: Pago pendiente. Lo recibirás en cuanto Google Play lo confirme.
-    m_Metadata:
-      m_Items: []
-  - m_Id: 348100000000042
-    m_Localized: No se ha podido completar la compra. Inténtalo más tarde.
-    m_Metadata:
-      m_Items: []
   - m_Id: 348100000000044
     m_Localized: Sin anuncios
     m_Metadata:

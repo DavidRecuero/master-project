@@ -10,6 +10,10 @@ using UnityEngine.UI;
 ///     the store, in the player's currency.
 ///   - Boosters: the coin offers (10 units cheaper than one by one), always. Grey without enough coins: tapping
 ///     it gives error feedback and, if the coin packs are shown, scrolls to them.
+/// After a purchase, what was bought flies from the buy button into the coin pill (IconFlyEffect), each arrival
+/// vibrating: coins make the pill count up as they land; boosters (on their blue frame) only make it bump (the
+/// coins they cost are already gone). "Remove ads" has nothing to fly: it gets a sound and a long, strong vibration.
+/// Only feedback: the purchase is saved before it starts.
 /// </summary>
 public class ShopView : MonoBehaviour
 {
@@ -39,6 +43,20 @@ public class ShopView : MonoBehaviour
     [Header("Store")]
     [Tooltip("Seconds between checks while the store is still connecting")]
     [SerializeField] private float storeCheckSeconds = 0.5f;
+
+    [Header("Purchase feedback")]
+    [Tooltip("Icons flying from the buy button into the coin pill after a purchase")]
+    [SerializeField] private IconFlySettings flySettings = new IconFlySettings();
+    [Tooltip("Sound after buying \"Remove ads\" (it gives no coins, so the coin sound doesn't play)")]
+    [SerializeField] private SfxId noAdsSfx = SfxId.LevelWin;
+    [Tooltip("Vibration after buying \"Remove ads\": each step plays its type after its delay (seconds from the start)")]
+    [SerializeField] private HapticStep[] noAdsHaptics =
+    {
+        new HapticStep(HapticType.HeavyImpact, 0f),
+        new HapticStep(HapticType.HeavyImpact, 0.12f),
+        new HapticStep(HapticType.HeavyImpact, 0.24f),
+        new HapticStep(HapticType.Success, 0.45f)
+    };
 
     private readonly List<ShopItemView> _coinItems = new List<ShopItemView>();
     private readonly List<(ShopItemView view, BoosterOffer offer)> _offerItems = new List<(ShopItemView, BoosterOffer)>();
@@ -132,13 +150,13 @@ public class ShopView : MonoBehaviour
                 if (product.Kind == IapProductKind.NoAds)
                 {
                     if (noAdsItem == null) continue;
-                    noAdsItem.ShowNoAds(price, () => BuyIap(captured));
+                    noAdsItem.ShowNoAds(price, () => BuyIap(captured, noAdsItem));
                     noAdsShown = true;
                     continue;
                 }
 
                 ShopItemView view = Instantiate(itemPrefab, coinsGrid);
-                view.ShowCoins(shop.CoinsOf(product), price, PackIcon(packIndex++), () => BuyIap(captured));
+                view.ShowCoins(shop.CoinsOf(product), price, PackIcon(packIndex++), () => BuyIap(captured, view));
                 _coinItems.Add(view);
             }
         }
@@ -151,8 +169,9 @@ public class ShopView : MonoBehaviour
             foreach (BoosterOffer offer in shop.BoosterOffers)
             {
                 ShopItemView view = Instantiate(itemPrefab, boostersGrid);
-                BoosterType type = offer.Type;
-                view.ShowOffer(offer, shop.SavingPercent(offer), BoosterIcon(type), () => BuyOffer(type), FocusCoins);
+                BoosterOffer captured = offer;
+                view.ShowOffer(offer, shop.SavingPercent(offer), BoosterIcon(offer.Type), () => BuyOffer(captured, view),
+                               FocusCoins);
                 _offerItems.Add((view, offer));
             }
         }
@@ -160,20 +179,70 @@ public class ShopView : MonoBehaviour
         RefreshInteractable();
     }
 
-    private void BuyIap(IapProduct product)
+    private void BuyIap(IapProduct product, ShopItemView source)
     {
-        // Whatever the outcome, the cards show the new state (e.g. the "No ads" row goes away once owned)
-        Shop.Buy(product, _ =>
+        Shop.Buy(product, outcome =>
         {
-            if (this != null) Rebuild();   // null: closed while Google's dialog was open
+            if (this == null) return;   // closed while Google's dialog was open: the pill already shows the coins
+
+            // Before Rebuild: it replaces the cards, and the coins fly out of this one
+            if (outcome == PurchaseOutcome.Delivered && product.Kind == IapProductKind.Coins)
+            {
+                PlayCoinsFlight(source, Shop.CoinsOf(product));
+            }
+            else if (outcome == PurchaseOutcome.Delivered && product.Kind == IapProductKind.NoAds)
+            {
+                // Nothing to fly and no coins (so no coin sound): its own sound and a long vibration
+                if (noAdsSfx != SfxId.None && AudioManager.Instance != null) AudioManager.Instance.PlaySfx(noAdsSfx);
+                HapticSequence.Play(noAdsHaptics);
+            }
+
+            // Whatever the outcome, the cards show the new state (e.g. the "No ads" row goes away once owned)
+            Rebuild();
         });
         RefreshInteractable();
     }
 
-    private void BuyOffer(BoosterType type)
+    private void BuyOffer(BoosterOffer offer, ShopItemView source)
     {
-        Shop.BuyBoosterOffer(type);
+        if (Shop.BuyBoosterOffer(offer.Type)) PlayBoostersFlight(source, offer);
         RefreshInteractable();
+    }
+
+    // ---------- Purchase feedback ----------
+
+    // The coins are already in the balance (and the pill already showed it): the pill goes back to the old
+    // number and counts up as they land
+    private void PlayCoinsFlight(ShopItemView source, int coins)
+    {
+        CoinsView wallet = CoinsView.Visible;
+        if (source == null || wallet == null || coins <= 0) return;
+
+        IconFlySettings s = flySettings ?? new IconFlySettings();
+        int icons = IconFlyMath.IconCount(coins, s.amountPerIcon, s.minIcons, s.maxIcons);
+
+        wallet.BeginCountUp(wallet.Balance - coins);
+        IconFlyEffect.Play(wallet.CoinSprite, source.BuyButtonRect, wallet.FlyTarget, icons,
+            i => { if (wallet != null) wallet.AddArrived(IconFlyMath.Share(coins, icons, i)); },
+            () => { if (wallet != null) wallet.EndCountUp(); },
+            s);
+    }
+
+    // One icon per booster bought (10), on its blue frame, into the pill as well; it bumps but its number doesn't move
+    private void PlayBoostersFlight(ShopItemView source, BoosterOffer offer)
+    {
+        CoinsView wallet = CoinsView.Visible;
+        if (source == null || wallet == null) return;
+
+        IconFlySettings s = flySettings ?? new IconFlySettings();
+        int icons = Mathf.Clamp(offer.Units, 1, Mathf.Max(1, s.maxIcons));
+
+        IconFlyEffect.Play(BoosterIcon(offer.Type), source.BuyButtonRect, wallet.FlyTarget, icons,
+            _ => { if (wallet != null) wallet.Pulse(); },
+            null,
+            s,
+            source.FlyVisual,    // the booster on its blue frame; without it, the bare icon
+            source.FlyIcon);     // the booster itself ends as big as a coin (the frame, a bit bigger)
     }
 
     private void HandleCoinsChanged(int balance) => RefreshInteractable();

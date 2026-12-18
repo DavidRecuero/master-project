@@ -9,7 +9,7 @@ using UnityEngine.UI;
 /// blue frame, "x10", coin price and the "-33%" badge. For a coin pack: the pack, the coins and the store price. Dumb view: ShopView fills it and decides what the button
 /// does. Without enough coins the button looks grey but can still be tapped: it doesn't buy, it plays the error
 /// sound, vibrates and wiggles, so the player knows why. The press itself (pressed sprite + content sinking) is
-/// the Button's sprite swap and PressSink, like every other button of the game.
+/// the Button's sprite swap and PressSink, like every other button of the game, plus a light vibration.
 /// </summary>
 public class ShopItemView : MonoBehaviour
 {
@@ -110,6 +110,22 @@ public class ShopItemView : MonoBehaviour
 
     public bool Affordable => _affordable;
 
+    /// <summary>
+    /// The icon on its blue frame (their common parent), to fly as one piece after buying a booster offer.
+    /// Null for coin packs (no frame) or if the icon and the frame are not siblings.
+    /// </summary>
+    public RectTransform FlyVisual =>
+        iconFrame != null && iconFrame.activeSelf && icon != null && icon.transform.parent != null
+        && icon.transform.parent == iconFrame.transform.parent && icon.transform.parent != transform
+            ? (RectTransform)icon.transform.parent
+            : null;
+
+    /// <summary>The icon alone (inside FlyVisual): what is made as big as a coin when it flies.</summary>
+    public RectTransform FlyIcon => icon != null ? icon.rectTransform : null;
+
+    /// <summary>The buy button: where the bought items fly out of.</summary>
+    public RectTransform BuyButtonRect => buyButton != null ? (RectTransform)buyButton.transform : (RectTransform)transform;
+
     private void Fill(Sprite sprite, bool framed, string amount, string price, bool paidWithCoins, int savingPercent,
                       Action onBuy)
     {
@@ -141,7 +157,7 @@ public class ShopItemView : MonoBehaviour
     {
         if (_affordable)
         {
-            Feedback(SfxId.ButtonClick, HapticType.Selection);
+            Feedback(SfxId.ButtonClick, HapticType.LightImpact);
             _onBuy?.Invoke();
             return;
         }

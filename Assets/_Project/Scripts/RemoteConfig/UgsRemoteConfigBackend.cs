@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Threading.Tasks;
+using Unity.Services.Authentication;
 using Unity.Services.RemoteConfig;
 using UnityEngine;
 // Our own RemoteConfigService (global namespace) hides Unity's: this alias names Unity's one
@@ -13,6 +14,10 @@ using UgsRemoteConfig = Unity.Services.RemoteConfig.RemoteConfigService;
 ///
 /// Remote Config doesn't take the environment name, only its ID. Without an ID it uses the one of the sign-in;
 /// with one (BootManager inspector) it asks that environment for sure. The log shows the environment that answered.
+///
+/// The player ID goes as the custom user ID, so Game Overrides can target one player:
+/// user.customUserId == '&lt;player ID&gt;' (testers, the tribunal's accounts). Unity already has this ID: nothing new
+/// leaves the device.
 /// </summary>
 public class UgsRemoteConfigBackend : IRemoteConfigBackend
 {
@@ -34,6 +39,10 @@ public class UgsRemoteConfigBackend : IRemoteConfigBackend
     {
         if (!string.IsNullOrWhiteSpace(_environmentId))
             UgsRemoteConfig.Instance.SetEnvironmentID(_environmentId.Trim());
+
+        // user.customUserId in the JEXL conditions
+        string playerId = AuthenticationService.Instance.IsSignedIn ? AuthenticationService.Instance.PlayerId : null;
+        if (!string.IsNullOrEmpty(playerId)) UgsRemoteConfig.Instance.SetCustomUserId(playerId);
 
         var app = new AppAttributes { appVersion = Application.version };
         RuntimeConfig config = await UgsRemoteConfig.Instance.FetchConfigsAsync(attributes, app);

@@ -42,7 +42,7 @@ public class UgsRemoteConfigBackend : IRemoteConfigBackend
 
         // user.customUserId in the JEXL conditions
         string playerId = AuthenticationService.Instance.IsSignedIn ? AuthenticationService.Instance.PlayerId : null;
-        if (!string.IsNullOrEmpty(playerId)) UgsRemoteConfig.Instance.SetCustomUserId(playerId);
+        if (!string.IsNullOrEmpty(playerId)) UgsRemoteConfig.Instance.SetCustomUserID(playerId);
 
         var app = new AppAttributes { appVersion = Application.version };
         RuntimeConfig config = await UgsRemoteConfig.Instance.FetchConfigsAsync(attributes, app);

@@ -163,6 +163,14 @@ public class GameManager : MonoBehaviour, IGameStateController, ILevelAbandoner
         // Tools > Level Loader plays exactly the file it was asked for
         if (isDebugOverride) return playerLevel;
 
+        // Demo build (PIPEMESS_DEMO): the level number keeps advancing, but the board alternates between the two demo boards
+        if (DemoBuild.Enabled)
+        {
+            int demoBoard = DemoBuild.BoardFor(playerLevel);
+            Debug.Log($"[GameManager] Demo build: level {playerLevel} plays board {demoBoard}");
+            return demoBoard;
+        }
+
         int designedLevels = levelLoader.CountLevels();
         if (designedLevels < 1)
         {

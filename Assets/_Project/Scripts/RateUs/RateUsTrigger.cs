@@ -8,7 +8,7 @@ using UnityEngine;
 ///   - Win popup on screen: the card is asked for (after DelayAfterWinSeconds, 0 by default).
 ///   - The player leaves the result before the card opened ("Next level", "Menu"): the card is dropped. It
 ///     doesn't count as an attempt, so it is asked for again on the next win that qualifies.
-/// Levels forced with Tools > Level Loader don't count.
+/// Levels forced with Tools > Level Loader don't count, and the demo build (PIPEMESS_DEMO) never asks.
 /// </summary>
 public class RateUsTrigger : MonoBehaviour
 {
@@ -42,7 +42,7 @@ public class RateUsTrigger : MonoBehaviour
         _wonLevel ??= () =>
         {
             GameManager game = GameManager.Instance;
-            if (game == null || game.IsDebugLevel) return 0;   // 0 never asks
+            if (game == null || game.IsDebugLevel || DemoBuild.Enabled) return 0;   // 0 never asks
             return game.CurrentLevelIndex;
         };
     }

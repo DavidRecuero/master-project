@@ -22,6 +22,13 @@ public sealed class LevelDifficultyLookup
     {
         if (_loader == null) return LevelDifficulty.Normal;
 
+        // Demo build (PIPEMESS_DEMO): the path shows the difficulty of the demo board that GameManager loads
+        if (DemoBuild.Enabled)
+        {
+            LevelData demoBoard = _loader.LoadLevel(DemoBuild.BoardFor(playerLevel));
+            return demoBoard != null ? demoBoard.Difficulty : LevelDifficulty.Normal;
+        }
+
         if (_sequence == null)
         {
             int designed = _loader.CountLevels();

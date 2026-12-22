@@ -7,9 +7,9 @@
 /// <para>
 /// In the demo build the level number keeps advancing as usual (it is saved, synced and shown: 63, 64, 65...),
 /// but the board alternates between two designed levels, one for each demo of the video:
-///   - Odd levels: SimpleBoard, for demo 1 (pipes, tray and trios, an easy win).
-///   - Even levels: AdvancedBoard, for demo 2 (fog, hidden element and box; boosters; losing a level).
-///     It is a level from the "Levels Remote" group, so it also comes from Cloud Content Delivery.
+///   - Odd levels: SimpleBoard, for demo 1 (pipes, crossings, tray and trios, no obstacles).
+///   - Even levels: AdvancedBoard, for demo 2 (fog, hidden elements and boxes; boosters; losing a level).
+///     It is a "very hard" level from the "Levels Remote" group, so it also comes from Cloud Content Delivery.
 /// Replaying a level (after losing it) plays the same board again.
 /// </para>
 /// </summary>
@@ -21,11 +21,11 @@ public static class DemoBuild
     private const bool Defined = false;
 #endif
 
-    /// <summary>Board of the odd levels (demo 1): 3 pipes, 3 colours, 15 elements, no obstacles.</summary>
-    public const int SimpleBoard = 3;
+    /// <summary>Board of the odd levels (demo 1): 4 pipes with crossings, 4 colours, 33 elements, no obstacles.</summary>
+    public const int SimpleBoard = 8;
 
-    /// <summary>Board of the even levels (demo 2): fog, hidden elements and boxes, downloaded from CCD.</summary>
-    public const int AdvancedBoard = 87;
+    /// <summary>Board of the even levels (demo 2): a challenge with fog, hidden elements and boxes, downloaded from CCD.</summary>
+    public const int AdvancedBoard = 80;
 
     /// <summary>True only in the demo build (scripting define PIPEMESS_DEMO).</summary>
     public static bool Enabled => Defined;

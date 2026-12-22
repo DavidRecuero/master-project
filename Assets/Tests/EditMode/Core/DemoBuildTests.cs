@@ -93,7 +93,6 @@ public class DemoBuildTests
         Assert.IsTrue(board.fog != null && board.fog.Count > 0, "Demo 2 shows the fog");
         Assert.IsTrue(Items(board).Any(item => item.type == ItemType.Hidden), "Demo 2 shows a hidden element");
         Assert.IsTrue(Items(board).Any(item => item.type == ItemType.Barrel), "Demo 2 shows a box");
-        Assert.AreEqual(LevelDifficulty.Normal, board.Difficulty, "No 'hard' label on the level path");
     }
 
     [Test]
